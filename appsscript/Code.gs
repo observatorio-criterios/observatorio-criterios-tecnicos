@@ -256,7 +256,15 @@ function promptRetirarCriterio() {
   var codigo = resp.getResponseText().trim();
   if (!codigo) return;
 
-  var ok = retirarCriterio_(codigo);
+  var motivoResp = ui.prompt("Retirar " + codigo, "Motivo del retiro:", ui.ButtonSet.OK_CANCEL);
+  if (motivoResp.getSelectedButton() !== ui.Button.OK) return;
+  var motivo = motivoResp.getResponseText().trim();
+  if (!motivo) {
+    ui.alert("No se retiró: el motivo es obligatorio.");
+    return;
+  }
+
+  var ok = retirarCriterio_(codigo, motivo);
   ui.alert(ok ? "Criterio " + codigo + " marcado como Retirado." : "No se encontró el código " + codigo + ".");
 }
 
@@ -264,7 +272,7 @@ function promptRetirarCriterio() {
  * Nunca se borra una fila; se marca estado=Retirado y la
  * página pública deja de mostrarla, preservando la trazabilidad.
  */
-function retirarCriterio_(codigo) {
+function retirarCriterio_(codigo, motivo) {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CRITERIOS);
   var data = sheet.getDataRange().getValues();
   var codigoIdx = CRITERIOS_HEADERS.indexOf("codigo");
@@ -276,7 +284,7 @@ function retirarCriterio_(codigo) {
     if (String(data[i][codigoIdx] || "").trim() === codigo) {
       sheet.getRange(i + 1, estadoIdx + 1).setValue("Retirado");
       sheet.getRange(i + 1, actualizadoIdx + 1).setValue(hoy);
-      registrarCambio_("Retiro", codigo, "Criterio marcado como Retirado desde el menú Checklist.");
+      registrarCambio_("Retiro", codigo, "Criterio marcado como Retirado. Motivo: " + motivo);
       subirVersion_();
       publicarAhora_();
       return true;

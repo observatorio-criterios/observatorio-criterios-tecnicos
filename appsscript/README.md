@@ -72,7 +72,7 @@ respaldo, para no quedar sin pestañas.
 - **Checklist > Editar criterio y ver historial**: carga un criterio por código, muestra sus últimos
   cambios y guarda lo modificado con un motivo obligatorio. En `log_cambios` queda el valor anterior,
   el nuevo, quién y cuándo. Código, sector y servicio no se editan.
-- **Checklist > Retirar criterio…**: pide el código y marca
+- **Checklist > Retirar criterio…**: pide el código y el motivo (obligatorio), y marca
   `estado = Retirado` sin borrar la fila (se preserva la
   trazabilidad y los códigos no se reutilizan).
 - **Checklist > Ver registro de cambios**: salta a la pestaña

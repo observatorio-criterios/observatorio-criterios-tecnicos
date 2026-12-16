@@ -14,7 +14,7 @@ test("editar un criterio guarda solo lo cambiado, registra el historial y sube l
   });
   const api = new Function(
     "SpreadsheetApp", "LockService", "Utilities", "Session", "PropertiesService",
-    readFileSync("appsscript/Code.gs", "utf8") + "; return { editarCriterio, obtenerCriterio };"
+    readFileSync("appsscript/Code.gs", "utf8") + "; return { editarCriterio, obtenerCriterio, retirarCriterio_ };"
   )(
     { getActiveSpreadsheet: () => ({ getSheetByName: sheet }) },
     { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
@@ -30,4 +30,7 @@ test("editar un criterio guarda solo lo cambiado, registra el historial y sube l
   assert.equal(tabs.criterios[1][6], "Nuevo texto");
   assert.equal(tabs.config[1][1], "1.0.1");
   assert.match(api.obtenerCriterio("A-1").historial[0], /"Texto" -> "Nuevo texto". Motivo: ajuste/);
+  assert.equal(api.retirarCriterio_("A-1", "duplicado"), true);
+  assert.equal(tabs.criterios[1][12], "Retirado");
+  assert.match(String(tabs.log_cambios.at(-1)![4]), /Motivo: duplicado/);
 });

@@ -19,8 +19,9 @@ interface Criterio {
   item: string;
   que: string;
   norma: string;
-  art: string;
-  obl: string;
+  fuente: string;
+  auto: string;
+  servicios: string[];
   dif: string;
   enlace_norma?: string | null;
 }
@@ -43,8 +44,8 @@ function summarize(c: Criterio) {
     item: c.item,
     criterio: c.que,
     norma: c.norma,
-    articulo_o_seccion: c.art,
-    obligatoriedad: c.obl,
+    fuente_verificacion: c.fuente,
+    automatizable: c.auto,
     diferencial: c.dif === "Sí",
     enlace_norma: c.enlace_norma ?? null
   };
@@ -59,14 +60,14 @@ const TOOLS = [
   },
   {
     name: "buscar_criterios",
-    description: "Busca criterios técnicos por texto libre, con filtros opcionales de servicio, sector y obligatoriedad.",
+    description: "Busca criterios técnicos por texto libre, con filtros opcionales de servicio, sector y automatizable.",
     inputSchema: {
       type: "object",
       properties: {
         texto: { type: "string" },
         servicio: { type: "string" },
         sector: { type: "string" },
-        obligatoriedad: { type: "string", enum: ["Obligatorio", "Condicional", "Recomendado"] }
+        automatizable: { type: "string", enum: ["Automática", "Parcial", "Solo existencia"] }
       },
       required: ["texto"]
     }
@@ -95,19 +96,19 @@ export async function callTool(name: string, args: Record<string, unknown>) {
     const texto = String(args.texto || "").toLowerCase();
     const servicioFiltro = args.servicio ? String(args.servicio) : null;
     const sectorFiltro = args.sector ? String(args.sector).toLowerCase() : null;
-    const obligatoriedadFiltro = args.obligatoriedad ? String(args.obligatoriedad) : null;
+    const autoFiltro = args.automatizable ? String(args.automatizable) : null;
     return criterios
-      .filter((c) => !servicioFiltro || c.servicio === servicioFiltro || c.servicio === "ALL")
+      .filter((c) => !servicioFiltro || c.servicios.includes(servicioFiltro))
       .filter((c) => !sectorFiltro || (c.sector || "").toLowerCase() === sectorFiltro)
-      .filter((c) => !obligatoriedadFiltro || c.obl === obligatoriedadFiltro)
-      .filter((c) => `${c.item} ${c.que} ${c.norma} ${c.art}`.toLowerCase().includes(texto))
+      .filter((c) => !autoFiltro || c.auto === autoFiltro)
+      .filter((c) => `${c.item} ${c.que} ${c.norma} ${c.fuente}`.toLowerCase().includes(texto))
       .slice(0, 20)
       .map(summarize);
   }
 
   if (name === "obtener_checklist") {
     const servicio = String(args.servicio);
-    return criterios.filter((c) => c.servicio === servicio || c.servicio === "ALL").map(summarize);
+    return criterios.filter((c) => c.servicios.includes(servicio)).map(summarize);
   }
 
   if (name === "obtener_criterio") {
@@ -160,7 +161,7 @@ export default {
           capabilities: { tools: { listChanged: false } },
           serverInfo: { name: "observatorio-criterios-tecnicos", version: "1.0.0" },
           instructions:
-            "Herramientas de solo lectura sobre la matriz de criterios técnicos para expedientes técnicos subnacionales. Dataset preliminar, aún no validado por SECO."
+            "Herramientas de solo lectura sobre la matriz de criterios técnicos para expedientes técnicos subnacionales. Matriz validada de 114 criterios (Salud, Educación, Saneamiento y Transportes)."
         });
       }
       if (method === "ping") return jsonRpcResult(id, {});

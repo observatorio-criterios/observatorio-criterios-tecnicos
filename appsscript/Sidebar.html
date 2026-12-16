@@ -42,20 +42,14 @@
     <label for="base_normativa">Base normativa</label>
     <input id="base_normativa" type="text" placeholder="Norma exacta" />
 
-    <label for="articulo_o_seccion">Artículo / sección</label>
-    <input id="articulo_o_seccion" type="text" />
+    <label for="fuente_verificacion">Fuente de verificación</label>
+    <textarea id="fuente_verificacion"></textarea>
 
     <label for="enlace_norma">Enlace a la norma (https://...)</label>
     <input id="enlace_norma" type="text" />
 
-    <label for="ambito">Ámbito</label>
-    <input id="ambito" type="text" placeholder="Ej. GL, GR" />
-
-    <label for="obligatoriedad">Obligatoriedad</label>
-    <select id="obligatoriedad"></select>
-
-    <label for="diferencial">Diferencial</label>
-    <select id="diferencial"></select>
+    <label for="automatizable">¿Automatizable?</label>
+    <select id="automatizable"></select>
 
     <label for="orden">Orden (número)</label>
     <input id="orden" type="number" min="1" value="1" />
@@ -74,14 +68,14 @@
         });
       }
 
-      var catalogos = { sectores: [], servicios: [], tipologias: [], obligatoriedades: [], diferenciales: [] };
+      var catalogos = { sectores: [], servicios: [], tipologias: [], automatizables: [] };
 
       function refreshServiciosPorSector() {
         var sectorSel = document.getElementById("sector");
         var servicioSel = document.getElementById("servicio");
         var sector = sectorSel.value;
         var filtrados = catalogos.servicios.filter(function (s) { return s.sector === sector; });
-        fillSelect(servicioSel, filtrados.length ? filtrados : catalogos.servicios, "etiqueta", "codigo");
+        fillSelect(servicioSel, (filtrados.length ? filtrados : catalogos.servicios).concat({ codigo: "ALL", etiqueta: "Todas las del sector" }), "etiqueta", "codigo");
       }
 
       google.script.run.withSuccessHandler(function (data) {
@@ -89,8 +83,7 @@
         fillSelect(document.getElementById("sector"), data.sectores, "etiqueta", "codigo");
         fillSelect(document.getElementById("servicio"), data.servicios, "etiqueta", "codigo");
         fillSelect(document.getElementById("tipologia"), data.tipologias, "etiqueta", "codigo");
-        fillSelect(document.getElementById("obligatoriedad"), data.obligatoriedades, "etiqueta", "codigo");
-        fillSelect(document.getElementById("diferencial"), data.diferenciales, "etiqueta", "codigo");
+        fillSelect(document.getElementById("automatizable"), data.automatizables, "etiqueta", "codigo");
         document.getElementById("sector").addEventListener("change", refreshServiciosPorSector);
       }).getCatalogos();
 
@@ -105,11 +98,9 @@
           item: document.getElementById("item").value.trim(),
           criterio: document.getElementById("criterio").value.trim(),
           base_normativa: document.getElementById("base_normativa").value.trim(),
-          articulo_o_seccion: document.getElementById("articulo_o_seccion").value.trim(),
+          fuente_verificacion: document.getElementById("fuente_verificacion").value.trim(),
           enlace_norma: document.getElementById("enlace_norma").value.trim(),
-          ambito: document.getElementById("ambito").value.trim(),
-          obligatoriedad: document.getElementById("obligatoriedad").value,
-          diferencial: document.getElementById("diferencial").value,
+          automatizable: document.getElementById("automatizable").value,
           orden: document.getElementById("orden").value || "1"
         };
 
@@ -128,7 +119,7 @@
             statusEl.textContent = "Agregado como " + codigo + ".";
             statusEl.className = "ok";
             btn.disabled = false;
-            ["componente", "item", "criterio", "base_normativa", "articulo_o_seccion", "enlace_norma", "ambito"].forEach(
+            ["componente", "item", "criterio", "base_normativa", "fuente_verificacion", "enlace_norma"].forEach(
               function (id) { document.getElementById(id).value = ""; }
             );
           })

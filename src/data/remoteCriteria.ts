@@ -1,12 +1,13 @@
 // Capa de datos en vivo (RF-01/RF-04/RF-17, RNF-08): lee la pestaña `criterios`
 // desde VITE_CRITERIOS_CSV_URL — admite tanto el CSV publicado de Sheets como
 // el JSON del endpoint opcional de Apps Script (ver appsscript/README.md) —,
-// con caché local y retorno a los datos de ejemplo si la fuente en vivo no
+// con caché local y retorno a la copia de la matriz incluida en el sitio si la fuente en vivo no
 // está configurada o no responde.
-import { SERVICES, INITIAL_DATA, type Criterion, type ServiceDefinition } from "./criteriaData";
+import { SERVICES, type Criterion, type ServiceDefinition } from "./criteriaData";
+import seedRows from "./criteria.json";
 import { normStr, mapHeaderToField, buildCriterionFromFields, type CriterionFieldKey } from "./normalize";
 
-const CACHE_KEY = "app_remote_criterios_cache_v1";
+const CACHE_KEY = "app_remote_criterios_cache_v2";
 const CSV_URL = (import.meta.env.VITE_CRITERIOS_CSV_URL as string | undefined)?.trim();
 
 export type DataSource = "remote" | "cache" | "seed";
@@ -114,12 +115,12 @@ function rowsToCriteriaMap(
     const servicio = normStr(obj.servicio || "");
     const sector = normStr(obj.sector || "");
 
-    if (servicio === "all" || sector === "transversal") {
-      for (const svc of services) buckets[svc.key].push(criterion);
-      continue;
-    }
-    const target = services.find((s) => normStr(s.key) === servicio);
-    if (target) buckets[target.key].push(criterion);
+    // servicio=ALL: todas las tipologías del sector de la fila (TRANSVERSAL: todas).
+    const delSector = services.filter((s) => sector === "transversal" || normStr(s.sector).startsWith(sector));
+    const targets = servicio === "all" ? delSector : services.filter((s) => normStr(s.key) === servicio);
+    // Diferencial = exclusivo de parte de las tipologías de su sector.
+    if (targets.length < delSector.length) criterion.dif = "Sí";
+    for (const svc of targets) buckets[svc.key].push(criterion);
   }
 
   return { data: buckets, maxUpdatedAt };
@@ -142,6 +143,8 @@ function writeCache(raw: string, fetchedAt: string) {
   }
 }
 
+export const INITIAL_DATA = rowsToCriteriaMap(toRows(JSON.stringify(seedRows)), SERVICES).data;
+
 /** Fuente seed cuando no hay URL configurada ni caché disponible. */
 function seedResult(): RemoteCriteriaResult {
   return { data: INITIAL_DATA, source: "seed", fetchedAt: null, updatedAt: null };
@@ -152,12 +155,20 @@ function seedResult(): RemoteCriteriaResult {
 // dónde venga el tráfico, y de paso acelera cargas repetidas.
 const FRESH_WINDOW_MS = 3 * 60 * 1000;
 
-export async function fetchRemoteCriteria(services: ServiceDefinition[] = SERVICES): Promise<RemoteCriteriaResult> {
+/** Última copia guardada (o la incluida en el sitio), sin esperar a la red. */
+export function readCachedCriteria(): Record<string, Criterion[]> {
+  const cached = readCache();
+  return cached ? rowsToCriteriaMap(toRows(cached.raw), SERVICES).data : INITIAL_DATA;
+}
+
+export async function fetchRemoteCriteria(
+  servicesInput: ServiceDefinition[] | Promise<ServiceDefinition[]> = SERVICES
+): Promise<RemoteCriteriaResult> {
   if (!CSV_URL) return seedResult();
 
   const cachedBeforeFetch = readCache();
   if (cachedBeforeFetch && Date.now() - new Date(cachedBeforeFetch.fetchedAt).getTime() < FRESH_WINDOW_MS) {
-    const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(cachedBeforeFetch.raw), services);
+    const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(cachedBeforeFetch.raw), await servicesInput);
     return { data, source: "remote", fetchedAt: cachedBeforeFetch.fetchedAt, updatedAt: maxUpdatedAt };
   }
 
@@ -165,14 +176,14 @@ export async function fetchRemoteCriteria(services: ServiceDefinition[] = SERVIC
     const res = await fetch(CSV_URL, { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const text = await res.text();
-    const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(text), services);
+    const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(text), await servicesInput);
     const fetchedAt = new Date().toISOString();
     writeCache(text, fetchedAt);
     return { data, source: "remote", fetchedAt, updatedAt: maxUpdatedAt };
   } catch {
     const cached = readCache();
     if (cached) {
-      const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(cached.raw), services);
+      const { data, maxUpdatedAt } = rowsToCriteriaMap(toRows(cached.raw), await servicesInput);
       return { data, source: "cache", fetchedAt: cached.fetchedAt, updatedAt: maxUpdatedAt };
     }
     return seedResult();

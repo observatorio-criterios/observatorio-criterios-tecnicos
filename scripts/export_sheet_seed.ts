@@ -1,39 +1,15 @@
 // Genera las 4 pestañas de Google Sheets descritas en el SDD (criterios, catalogos,
-// config, log_cambios) a partir de los datos hoy hardcodeados en src/data/criteriaData.ts.
+// config, log_cambios) a partir de src/data/criteria.json (ver import_matrices.ts).
 // Uso: bun run export:sheet-seed  ->  escribe data-export/sheets/*.csv
 import { mkdirSync, writeFileSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
-import {
-  SERVICES,
-  INITIAL_DATA,
-  TRANSVERSAL_CRITERIA,
-  type Criterion
-} from "../src/data/criteriaData";
+import { SERVICES, AUTO_LEVELS } from "../src/data/criteriaData";
+import seedRows from "../src/data/criteria.json";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = join(__dirname, "..", "data-export", "sheets");
-const FECHA_CORTE = "2026-10-29";
-
-const SECTOR_BY_KEY: Record<string, string> = {
-  "eess-c": "MINSA",
-  "eess-m": "MINSA",
-  "ie-m": "MINEDU",
-  "san-c": "MVCS",
-  "san-a": "MVCS",
-  "via-m": "MTC",
-  "via-r": "MTC"
-};
-
-const TIPOLOGIA_BY_KEY: Record<string, string> = {
-  "eess-c": "Creación",
-  "eess-m": "Mejoramiento",
-  "ie-m": "Mejoramiento",
-  "san-c": "Creación",
-  "san-a": "Ampliación",
-  "via-m": "Mejoramiento",
-  "via-r": "Rehabilitación"
-};
+const FECHA_CORTE = "2026-12-16";
 
 function csvEscape(value: unknown): string {
   const s = String(value ?? "");
@@ -47,76 +23,9 @@ function toCsv(headers: string[], rows: (string | number)[][]): string {
   return lines.join("\r\n") + "\r\n";
 }
 
-// --- criterios.csv --------------------------------------------------------
-// Superset del esquema del SDD: la matriz real necesita además item/criterio
-// separados, articulo_o_seccion, ambito, obligatoriedad y diferencial (el SDD
-// ya anticipa este ajuste: "las columnas definitivas se ajustan a la matriz
-// que entregue el servicio de sistematización").
-const CRITERIOS_HEADERS = [
-  "codigo",
-  "sector",
-  "servicio",
-  "tipologia",
-  "componente",
-  "item",
-  "criterio",
-  "base_normativa",
-  "articulo_o_seccion",
-  "enlace_norma",
-  "ambito",
-  "obligatoriedad",
-  "diferencial",
-  "orden",
-  "estado",
-  "actualizado_el"
-] as const;
-
-function criterionToRow(
-  c: Criterion,
-  sector: string,
-  servicio: string,
-  tipologia: string
-): (string | number)[] {
-  return [
-    c.id,
-    sector,
-    servicio,
-    tipologia,
-    c.capa,
-    c.item,
-    c.que,
-    c.norma,
-    c.art,
-    c.enlace_norma ?? "",
-    c.amb,
-    c.obl,
-    c.dif,
-    typeof c.n === "number" ? c.n : Number(c.n) || c.n,
-    "Vigente",
-    FECHA_CORTE
-  ];
-}
-
-const criteriosRows: (string | number)[][] = [];
-
-// Transversales: una sola fila por criterio (servicio="ALL"), en vez de
-// duplicarlas en las 7 tipologías como hace hoy INITIAL_DATA.
-for (const c of TRANSVERSAL_CRITERIA) {
-  criteriosRows.push(criterionToRow(c, "TRANSVERSAL", "ALL", ""));
-}
-
-// Específicos por tipología: se excluyen las filas que ya vinieron de
-// TRANSVERSAL_CRITERIA (coinciden por id) para no duplicarlas.
-const transversalIds = new Set(TRANSVERSAL_CRITERIA.map((c) => c.id));
-for (const svc of SERVICES) {
-  const rows = INITIAL_DATA[svc.key] ?? [];
-  for (const c of rows) {
-    if (transversalIds.has(c.id)) continue;
-    criteriosRows.push(
-      criterionToRow(c, SECTOR_BY_KEY[svc.key] ?? "", svc.key, TIPOLOGIA_BY_KEY[svc.key] ?? "")
-    );
-  }
-}
+// --- criterios.csv: las columnas son las claves de src/data/criteria.json ----
+const CRITERIOS_HEADERS = Object.keys(seedRows[0]);
+const criteriosRows = seedRows.map((r) => Object.values(r));
 
 // --- catalogos.csv --------------------------------------------------------
 const CATALOGOS_HEADERS = ["lista", "codigo", "etiqueta", "sector"] as const;
@@ -133,19 +42,16 @@ for (const [codigo, etiqueta] of Object.entries(SECTOR_LABELS)) {
   catalogosRows.push(["sector", codigo, etiqueta, ""]);
 }
 for (const svc of SERVICES) {
-  catalogosRows.push(["servicio", svc.key, svc.label, SECTOR_BY_KEY[svc.key] ?? ""]);
+  catalogosRows.push(["servicio", svc.key, svc.label, svc.sector.split("/")[0].trim()]);
 }
-for (const t of ["Creación", "Ampliación", "Mejoramiento", "Rehabilitación"]) {
+for (const t of ["Creación", "Ampliación", "Mejoramiento", "Rehabilitación", "Ambas"]) {
   catalogosRows.push(["tipologia", t, t, ""]);
 }
 for (const e of ["Vigente", "Retirado"]) {
   catalogosRows.push(["estado", e, e, ""]);
 }
-for (const o of ["Obligatorio", "Condicional", "Recomendado"]) {
-  catalogosRows.push(["obligatoriedad", o, o, ""]);
-}
-for (const d of ["Sí", "No"]) {
-  catalogosRows.push(["diferencial", d, d, ""]);
+for (const a of AUTO_LEVELS) {
+  catalogosRows.push(["automatizable", a, a, ""]);
 }
 
 // --- config.csv -------------------------------------------------------------
@@ -155,7 +61,7 @@ const configRows: (string | number)[][] = [
   ["fecha_corte", FECHA_CORTE],
   [
     "texto_vigencia",
-    `Criterios revisados a octubre de 2026. Verifique actualizaciones normativas antes de aplicarlos a expedientes específicos.`
+    `Criterios revisados a diciembre de 2026. Verifique actualizaciones normativas antes de aplicarlos a expedientes específicos.`
   ],
   ["url_csv_criterios", ""],
   ["url_csv_config", ""]

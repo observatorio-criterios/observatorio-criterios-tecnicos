@@ -9,16 +9,15 @@ servicio,eess-m,Mejoramiento de EESS I-3/I-4,MINSA
 servicio,ie-m,Mejoramiento de IE EBR,MINEDU
 servicio,san-c,Creación de saneamiento rural,MVCS
 servicio,san-a,Ampliación de saneamiento rural,MVCS
-servicio,via-m,Mejoramiento de vías provinciales,MTC
-servicio,via-r,Rehabilitación de vías provinciales,MTC
+servicio,via-m,Mejoramiento de vías vecinales,MTC
+servicio,via-r,Rehabilitación de vías vecinales,MTC
 tipologia,Creación,Creación,
 tipologia,Ampliación,Ampliación,
 tipologia,Mejoramiento,Mejoramiento,
 tipologia,Rehabilitación,Rehabilitación,
+tipologia,Ambas,Ambas,
 estado,Vigente,Vigente,
 estado,Retirado,Retirado,
-obligatoriedad,Obligatorio,Obligatorio,
-obligatoriedad,Condicional,Condicional,
-obligatoriedad,Recomendado,Recomendado,
-diferencial,Sí,Sí,
-diferencial,No,No,
+automatizable,Automática,Automática,
+automatizable,Parcial,Parcial,
+automatizable,Solo existencia,Solo existencia,

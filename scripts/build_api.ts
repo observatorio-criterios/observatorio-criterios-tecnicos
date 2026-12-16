@@ -19,16 +19,15 @@ const OUT_DIR = join(__dirname, "..", "public", "api", "v1");
 const servicesResult = await fetchRemoteServices();
 const criteriaResult = await fetchRemoteCriteria(servicesResult.services);
 
-// Los transversales (servicio=ALL) aparecen repetidos en cada bucket de
-// tipología de criteriaResult.data; acá se exporta cada criterio una sola vez.
-const seen = new Set<string>();
-const criterios = Object.values(criteriaResult.data)
-  .flat()
-  .filter((c) => {
-    if (seen.has(c.id)) return false;
-    seen.add(c.id);
-    return true;
-  });
+// Un criterio de varias tipologías aparece en cada bucket: se exporta una vez, con todas en `servicios`.
+const porId = new Map<string, object & { servicios: string[] }>();
+for (const [key, lista] of Object.entries(criteriaResult.data)) {
+  for (const c of lista) {
+    if (!porId.has(c.id)) porId.set(c.id, { ...c, servicios: [] });
+    porId.get(c.id)!.servicios.push(key);
+  }
+}
+const criterios = [...porId.values()];
 
 mkdirSync(OUT_DIR, { recursive: true });
 
@@ -36,9 +35,8 @@ writeFileSync(
   join(OUT_DIR, "criterios.json"),
   JSON.stringify(
     {
-      version: "1.0.0",
-      // Los 41 criterios de hoy aún no son la matriz validada por SECO.
-      estado_dataset: "preliminar",
+      version: "2.0.0",
+      estado_dataset: "validado",
       fecha_corte: criteriaResult.updatedAt,
       fecha_generacion: new Date().toISOString(),
       fuente: criteriaResult.source,

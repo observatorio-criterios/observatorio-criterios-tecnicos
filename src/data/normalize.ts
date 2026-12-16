@@ -1,4 +1,4 @@
-import type { Criterion } from "./criteriaData";
+import { AUTO_LEVELS, type Criterion } from "./criteriaData";
 
 export const normStr = (s: unknown): string =>
   String(s ?? "")
@@ -14,9 +14,8 @@ export type CriterionFieldKey =
   | "item"
   | "que"
   | "norma"
-  | "art"
-  | "amb"
-  | "obl"
+  | "fuente"
+  | "auto"
   | "dif"
   | "sector"
   | "servicio"
@@ -32,9 +31,8 @@ export const FIELD_HEADER_ALIASES: Record<CriterionFieldKey, string[]> = {
   item: ["item de verificacion", "item"],
   que: ["que debe contener", "como verificar", "criterio"],
   norma: ["norma", "base normativa"],
-  art: ["articulo o seccion", "articulo", "seccion"],
-  amb: ["ambito"],
-  obl: ["obligatoriedad"],
+  fuente: ["fuente"],
+  auto: ["automatizable"],
   dif: ["diferencial"],
   sector: ["sector"],
   servicio: ["servicio"],
@@ -46,7 +44,7 @@ export const FIELD_HEADER_ALIASES: Record<CriterionFieldKey, string[]> = {
 
 /** Maps a raw column header (from an uploaded Excel sheet or a published Sheets CSV) to a known field key. */
 export function mapHeaderToField(header: string): CriterionFieldKey | null {
-  const clean = normStr(header).replace(/[°º./]/g, " ").replace(/\s+/g, " ");
+  const clean = normStr(header).replace(/[°º./_]/g, " ").replace(/\s+/g, " ");
   for (const [key, alts] of Object.entries(FIELD_HEADER_ALIASES) as [CriterionFieldKey, string[]][]) {
     if (alts.some((a) => clean.startsWith(normStr(a)))) return key;
   }
@@ -66,13 +64,6 @@ export function matchServiceKeyFromSheetName(name: string): string | null {
   return null;
 }
 
-export function normalizeObligatoriedad(raw: string): "Obligatorio" | "Condicional" | "Recomendado" {
-  const r = normStr(raw);
-  if (r.startsWith("obl")) return "Obligatorio";
-  if (r.startsWith("con")) return "Condicional";
-  return "Recomendado";
-}
-
 export function normalizeDiferencial(raw: string): "Sí" | "No" {
   return normStr(raw).startsWith("s") ? "Sí" : "No";
 }
@@ -86,9 +77,8 @@ export function buildCriterionFromFields(obj: Partial<Record<CriterionFieldKey, 
     item: obj.item || "Ítem sin título",
     que: obj.que || "",
     norma: obj.norma || "Normativa aplicable",
-    art: obj.art || "-",
-    amb: obj.amb || "GL, GR",
-    obl: normalizeObligatoriedad(obj.obl || ""),
+    fuente: obj.fuente || "-",
+    auto: AUTO_LEVELS.find((a) => normStr(a) === normStr(obj.auto)) ?? "",
     dif: normalizeDiferencial(obj.dif || ""),
     enlace_norma: obj.enlace_norma || undefined,
     sector: obj.sector || undefined,

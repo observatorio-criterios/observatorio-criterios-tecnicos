@@ -36,8 +36,8 @@ function summarize(c: Criterion) {
     item: c.item,
     criterio: c.que,
     norma: c.norma,
-    articulo_o_seccion: c.art,
-    obligatoriedad: c.obl,
+    fuente_verificacion: c.fuente,
+    automatizable: c.auto,
     diferencial: c.dif === "Sí",
     enlace_norma: c.enlace_norma ?? null
   };
@@ -69,14 +69,14 @@ export function registerWebMcpTools(
     {
       name: "buscar_criterios",
       description:
-        "Busca criterios técnicos por texto libre en el ítem, criterio, norma o artículo, con filtros opcionales de servicio, sector y obligatoriedad.",
+        "Busca criterios técnicos por texto libre en el ítem, criterio, norma o fuente de verificación, con filtros opcionales de servicio, sector y automatizable.",
       inputSchema: {
         type: "object",
         properties: {
           texto: { type: "string", description: "Texto a buscar" },
           servicio: { type: "string", description: "Código de la tipología, ej. eess-c" },
           sector: { type: "string", description: "Código del sector, ej. MINSA" },
-          obligatoriedad: { type: "string", enum: ["Obligatorio", "Condicional", "Recomendado"] }
+          automatizable: { type: "string", enum: ["Automática", "Parcial", "Solo existencia"] }
         },
         required: ["texto"]
       },
@@ -85,7 +85,7 @@ export function registerWebMcpTools(
         const texto = String(input.texto || "").toLowerCase();
         const servicioFiltro = input.servicio ? String(input.servicio) : null;
         const sectorFiltro = input.sector ? String(input.sector).toLowerCase() : null;
-        const obligatoriedadFiltro = input.obligatoriedad ? String(input.obligatoriedad) : null;
+        const autoFiltro = input.automatizable ? String(input.automatizable) : null;
 
         const entries = servicioFiltro ? [[servicioFiltro, data[servicioFiltro] || []] as const] : Object.entries(data);
         const seen = new Set<string>();
@@ -94,8 +94,8 @@ export function registerWebMcpTools(
           for (const c of criterios) {
             if (seen.has(c.id)) continue;
             if (sectorFiltro && (c.sector || "").toLowerCase() !== sectorFiltro) continue;
-            if (obligatoriedadFiltro && c.obl !== obligatoriedadFiltro) continue;
-            if (!`${c.item} ${c.que} ${c.norma} ${c.art}`.toLowerCase().includes(texto)) continue;
+            if (autoFiltro && c.auto !== autoFiltro) continue;
+            if (!`${c.item} ${c.que} ${c.norma} ${c.fuente}`.toLowerCase().includes(texto)) continue;
             seen.add(c.id);
             resultados.push(summarize(c));
           }

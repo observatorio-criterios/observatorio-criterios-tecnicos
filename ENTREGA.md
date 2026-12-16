@@ -107,15 +107,12 @@ acepta dos tipos de URL, detectados automáticamente por el código:
 Cualquiera de los dos funciona con el mismo código — cambiar de uno a otro
 es solo actualizar el secret y volver a desplegar, nada de tocar `src/`.
 
-### Contenido pendiente de validar
+### Contenido publicado
 
-Los 41 criterios publicados hoy son los que ya estaban como ejemplo en el
-diseño original — **no son la matriz final**. A medida que SECO valide los
-resultados de cada Mesa Técnica (Salud, Educación, Vivienda y Saneamiento,
-Transportes), hay que cargarlos al Sheet real reemplazando o sumando a estos.
-Mientras un lote de datos no esté validado, se puede previsualizar con
-"Cargar Excel local" en la página (no toca el Sheet, solo la sesión del
-navegador) antes de subirlo definitivamente.
+114 criterios de las matrices finales (Salud 37, Educación 22, Saneamiento
+rural 27, Transportes 28). Para cargarlos en el Sheet, reemplazar las pestañas
+`criterios`, `catalogos` y `config` con los CSV de `data-export/sheets/` y
+volver a subir `appsscript/` (las columnas cambiaron).
 
 ## API y consumidores externos
 
@@ -124,7 +121,7 @@ Además de la página y el widget, el sitio publica (generado por
 
 - `api/v1/criterios.json` y `api/v1/servicios.json` — de solo lectura, CC
   BY 4.0, para quien no ejecute JavaScript (buscadores, agentes, un tercero
-  como expedientecheck.com). Marcado `"estado_dataset": "preliminar"`.
+  como expedientecheck.com). Marcado `"estado_dataset": "validado"`.
 - `src/webmcp.ts` — si el navegador soporta la API experimental WebMCP
   (`document.modelContext`, Chrome 149+ en origin trial), la página expone
   4 herramientas de solo lectura. No activa nada por sí solo en producción:

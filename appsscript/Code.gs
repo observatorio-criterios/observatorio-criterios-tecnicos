@@ -15,8 +15,8 @@ var ADMIN_EMAILS = [];
 // Mismo orden de columnas que data-export/sheets/criterios.csv
 var CRITERIOS_HEADERS = [
   "codigo", "sector", "servicio", "tipologia", "componente", "item", "criterio",
-  "base_normativa", "articulo_o_seccion", "enlace_norma", "ambito",
-  "obligatoriedad", "diferencial", "orden", "estado", "actualizado_el"
+  "base_normativa", "fuente_verificacion", "enlace_norma", "automatizable",
+  "orden", "estado", "actualizado_el"
 ];
 
 /**
@@ -88,7 +88,7 @@ function irALogCambios() {
 /** Llamado desde Sidebar.html para poblar sector/servicio/tipología/etc. */
 function getCatalogos() {
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CATALOGOS);
-  if (!sheet) return { sectores: [], servicios: [], tipologias: [], obligatoriedades: [], diferenciales: [] };
+  if (!sheet) return { sectores: [], servicios: [], tipologias: [], automatizables: [] };
 
   var rows = sheet.getDataRange().getValues();
   var headers = rows[0].map(function (h) { return String(h).trim().toLowerCase(); });
@@ -97,7 +97,7 @@ function getCatalogos() {
   var etiquetaIdx = headers.indexOf("etiqueta");
   var sectorIdx = headers.indexOf("sector");
 
-  var out = { sectores: [], servicios: [], tipologias: [], obligatoriedades: [], diferenciales: [] };
+  var out = { sectores: [], servicios: [], tipologias: [], automatizables: [] };
   for (var i = 1; i < rows.length; i++) {
     var row = rows[i];
     var lista = String(row[listaIdx] || "").trim().toLowerCase();
@@ -105,8 +105,7 @@ function getCatalogos() {
     if (lista === "sector") out.sectores.push(item);
     else if (lista === "servicio") out.servicios.push(item);
     else if (lista === "tipologia") out.tipologias.push(item);
-    else if (lista === "obligatoriedad") out.obligatoriedades.push(item);
-    else if (lista === "diferencial") out.diferenciales.push(item);
+    else if (lista === "automatizable") out.automatizables.push(item);
   }
   return out;
 }
@@ -258,6 +257,8 @@ function configurarProteccionesYValidaciones() {
       .filter(function (r) { return String(r[listaColIdx - 1] || "").trim().toLowerCase() === listaValor; })
       .map(function (r) { return r[codigoColIdx - 1]; })
       .filter(Boolean);
+    // servicio=ALL: el criterio aplica a todas las tipologías de su sector.
+    if (listaValor === "servicio") values.push("ALL");
     return SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(false).build();
   }
 
@@ -265,8 +266,7 @@ function configurarProteccionesYValidaciones() {
     sector: "sector",
     servicio: "servicio",
     tipologia: "tipologia",
-    obligatoriedad: "obligatoriedad",
-    diferencial: "diferencial",
+    automatizable: "automatizable",
     estado: "estado"
   };
 

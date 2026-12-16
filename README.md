@@ -35,8 +35,14 @@ GET /api/v1/criterios.json   # criterios Vigente, con metadatos de versión/lice
 GET /api/v1/servicios.json   # catálogo de tipologías
 ```
 
-El dataset está marcado `"estado_dataset": "preliminar"` — los criterios
-publicados aún no son la matriz validada por SECO.
+El dataset está marcado `"estado_dataset": "validado"`: 114 criterios.
+
+## Actualizar desde las matrices
+
+Con las matrices sectoriales `.xlsx` en la raíz (no se versionan: traen
+comentarios internos de los talleres): `bun run import:matrices` y luego
+`bun run export:sheet-seed`. El importador regenera `src/data/criteria.json`
+y el segundo comando los CSV para el Google Sheet.
 
 Operación completa (transferencia de cuentas, flujo de actualización,
 limitaciones conocidas): [`ENTREGA.md`](ENTREGA.md).

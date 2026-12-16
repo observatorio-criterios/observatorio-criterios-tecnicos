@@ -1,7 +1,7 @@
 // Widget embebible framework-free (RF-10/RNF-06): web component sin React ni
 // Tailwind, para que el bundle quepa en el presupuesto de 30 KB. Reutiliza la
 // misma capa de datos (fetch + caché + fallback) que la página principal.
-import { SERVICES, type Criterion } from "../data/criteriaData";
+import { SERVICES, AUTO_LEVELS, type Criterion } from "../data/criteriaData";
 import { normStr } from "../data/normalize";
 import { fetchRemoteCriteria, type DataSource } from "../data/remoteCriteria";
 import { isReadablePair } from "./contrast";
@@ -25,7 +25,7 @@ const DEFAULT_VARS: Record<string, string> = {
   "--w-dif-line": "#c98a12"
 };
 
-const OBL_LEVELS = ["Obligatorio", "Condicional", "Recomendado"] as const;
+const autoClass = (level: string) => normStr(level).split(" ")[0];
 
 function escapeHtml(s: unknown): string {
   return String(s ?? "").replace(
@@ -44,7 +44,7 @@ interface WidgetState {
   visibleServices: typeof SERVICES;
   activeSvc: string;
   search: string;
-  obl: Set<string>;
+  auto: Set<string>;
   expandedId: string | null;
 }
 
@@ -63,7 +63,7 @@ class ChecklistExpedientesElement extends HTMLElement {
       visibleServices: SERVICES,
       activeSvc: SERVICES[0].key,
       search: "",
-      obl: new Set(OBL_LEVELS),
+      auto: new Set<string>(AUTO_LEVELS),
       expandedId: null
     };
     this.styleEl = document.createElement("style");
@@ -142,9 +142,9 @@ class ChecklistExpedientesElement extends HTMLElement {
     const list = this.state.data[this.state.activeSvc] || [];
     const q = this.state.search.toLowerCase().trim();
     return list.filter((r) => {
-      if (!this.state.obl.has(r.obl)) return false;
+      if (r.auto && !this.state.auto.has(r.auto)) return false;
       if (q) {
-        const blob = [r.id, r.capa, r.item, r.que, r.norma, r.art, r.amb].join(" ").toLowerCase();
+        const blob = [r.id, r.capa, r.item, r.que, r.norma, r.fuente].join(" ").toLowerCase();
         if (!q.split(/\s+/).filter(Boolean).every((k) => blob.includes(k))) return false;
       }
       return true;
@@ -162,11 +162,11 @@ class ChecklistExpedientesElement extends HTMLElement {
     }
     const chip = target.closest<HTMLElement>("[data-chip]");
     if (chip) {
-      const obl = chip.dataset.chip as string;
-      const next = new Set(this.state.obl);
-      if (next.has(obl)) next.delete(obl);
-      else next.add(obl);
-      this.state.obl = next.size > 0 ? next : new Set(OBL_LEVELS);
+      const level = chip.dataset.chip as string;
+      const next = new Set(this.state.auto);
+      if (next.has(level)) next.delete(level);
+      else next.add(level);
+      this.state.auto = next.size > 0 ? next : new Set(AUTO_LEVELS);
       this.render();
       return;
     }
@@ -204,8 +204,8 @@ class ChecklistExpedientesElement extends HTMLElement {
       )
       .join("");
 
-    const chips = OBL_LEVELS.map(
-      (o) => `<button data-chip="${o}" class="chip ${o.toLowerCase()}${this.state.obl.has(o) ? " active" : ""}">${o}</button>`
+    const chips = AUTO_LEVELS.map(
+      (o) => `<button data-chip="${o}" class="chip ${autoClass(o)}${this.state.auto.has(o) ? " active" : ""}">${o}</button>`
     ).join("");
 
     const rows = list
@@ -217,15 +217,15 @@ class ChecklistExpedientesElement extends HTMLElement {
           <tr data-row-id="${escapeHtml(r.id)}" class="row${isDif ? " dif" : ""}${expanded ? " expanded" : ""}">
             <td class="mono">${escapeHtml(r.id)}</td>
             <td>${escapeHtml(r.item)}</td>
-            <td><span class="badge ${r.obl.toLowerCase()}">${escapeHtml(r.obl)}</span></td>
+            <td><span class="badge ${autoClass(r.auto)}">${escapeHtml(r.auto)}</span></td>
           </tr>
           ${
             expanded
               ? `<tr class="detail"><td colspan="3">
                   <p>${escapeHtml(r.que)}</p>
                   <dl>
-                    <dt>Norma</dt><dd>${escapeHtml(r.norma)} (${escapeHtml(r.art)})</dd>
-                    <dt>Ámbito</dt><dd>${escapeHtml(r.amb)}</dd>
+                    <dt>Norma</dt><dd>${escapeHtml(r.norma)}</dd>
+                    <dt>Fuente</dt><dd>${escapeHtml(r.fuente)}</dd>
                   </dl>
                   ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">Ver norma oficial ↗</a>` : ""}
                 </td></tr>`
@@ -240,7 +240,7 @@ class ChecklistExpedientesElement extends HTMLElement {
         : this.state.dataSource === "cache"
         ? "Sin conexión con la fuente en vivo; mostrando la última copia guardada."
         : this.state.dataSource === "seed"
-        ? "Mostrando datos de ejemplo (fuente en vivo no configurada)."
+        ? "No se pudieron cargar los criterios. Intente nuevamente más tarde."
         : `Mostrando ${list.length} de ${total} criterios.`;
 
     this.bodyEl.innerHTML = `
@@ -253,7 +253,7 @@ class ChecklistExpedientesElement extends HTMLElement {
       <div class="status">${escapeHtml(statusLine)}</div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>ID</th><th>Ítem de verificación</th><th>Obligatoriedad</th></tr></thead>
+          <thead><tr><th>ID</th><th>Ítem de verificación</th><th>¿Automatizable?</th></tr></thead>
           <tbody>${rows || `<tr><td colspan="3" class="empty">Sin resultados para los filtros aplicados.</td></tr>`}</tbody>
         </table>
       </div>
@@ -278,9 +278,9 @@ const WIDGET_CSS = `
   .chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--w-line); background: none;
     cursor: pointer; opacity: 0.5; color: var(--w-muted); }
   .chip.active { opacity: 1; }
-  .chip.active.obligatorio { background: var(--w-ok-bg); color: var(--w-ok-fg); border-color: var(--w-ok-fg); }
-  .chip.active.condicional { background: var(--w-cond-bg); color: var(--w-cond-fg); border-color: var(--w-cond-fg); }
-  .chip.active.recomendado { background: var(--w-rec-bg); color: var(--w-rec-fg); border-color: var(--w-rec-fg); }
+  .chip.active.automatica { background: var(--w-ok-bg); color: var(--w-ok-fg); border-color: var(--w-ok-fg); }
+  .chip.active.parcial { background: var(--w-cond-bg); color: var(--w-cond-fg); border-color: var(--w-cond-fg); }
+  .chip.active.solo { background: var(--w-rec-bg); color: var(--w-rec-fg); border-color: var(--w-rec-fg); }
   .status { font-size: 11px; color: var(--w-muted); margin-bottom: 6px; }
   .table-scroll { overflow-x: auto; border: 1px solid var(--w-line); border-radius: var(--w-radius); }
   table { width: 100%; border-collapse: collapse; font-size: 12px; }
@@ -291,9 +291,9 @@ const WIDGET_CSS = `
   .row.dif { background: var(--w-dif-bg); border-left: 3px solid var(--w-dif-line); }
   .mono { font-family: monospace; font-weight: 600; }
   .badge { font-size: 10px; padding: 2px 6px; border-radius: 3px; font-weight: 600; white-space: nowrap; }
-  .badge.obligatorio { background: var(--w-ok-bg); color: var(--w-ok-fg); }
-  .badge.condicional { background: var(--w-cond-bg); color: var(--w-cond-fg); }
-  .badge.recomendado { background: var(--w-rec-bg); color: var(--w-rec-fg); }
+  .badge.automatica { background: var(--w-ok-bg); color: var(--w-ok-fg); }
+  .badge.parcial { background: var(--w-cond-bg); color: var(--w-cond-fg); }
+  .badge.solo { background: var(--w-rec-bg); color: var(--w-rec-fg); }
   .detail td { background: var(--w-soft); font-size: 12px; }
   .detail dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; margin: 6px 0; }
   .detail dt { color: var(--w-muted); }

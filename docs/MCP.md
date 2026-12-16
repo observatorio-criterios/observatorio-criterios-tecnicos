@@ -5,6 +5,7 @@ Las dos vías ofrecen las mismas herramientas de solo lectura (`src/agents/tools
 
 ## Servidor MCP
 
+Publicado en <https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev>.
 Sirve para que Claude u otro sistema consulte los criterios. Corre en Cloudflare Workers
 (plan gratuito). Lee `/api/v2`, así que **primero hay que publicar el sitio**.
 

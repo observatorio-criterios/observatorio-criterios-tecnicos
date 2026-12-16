@@ -15,6 +15,8 @@ test("WebMCP registra las herramientas, responde y se desregistra", () => {
   const run = (name: string, input: object) => JSON.parse(registered.find((r) => r.tool.name === name)!.tool.execute(input));
   assert.equal(run("obtener_checklist", { servicio: "eess-c" }).length, INITIAL_DATA["eess-c"].length);
   assert.deepEqual(run("obtener_criterio", { codigo: "MINSA-S1-01" }).aplica_a, ["eess-c", "eess-m"]);
+  const sinTildes = run("buscar_criterios", { texto: "arqueologico CIRA", sector: "mtc" });
+  assert(sinTildes.some((c: any) => c.codigo === "MTC-N4"));
   assert(registered[0].options.exposedTo.includes("https://expedientecheck.com"));
   unregister();
   assert(registered[0].options.signal.aborted);

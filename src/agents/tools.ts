@@ -40,7 +40,12 @@ export const TOOLS = [
   }
 ];
 
-const lower = (v: unknown) => String(v ?? "").toLowerCase();
+// Sin tildes ni mayúsculas: "arqueologico" encuentra "arqueológico".
+const fold = (v: unknown) =>
+  String(v ?? "")
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 
 export function runTool(name: string, args: Record<string, unknown>, { criterios, servicios }: ToolData): unknown {
   if (name === "listar_servicios") return servicios;
@@ -49,12 +54,15 @@ export function runTool(name: string, args: Record<string, unknown>, { criterios
   if (name === "obtener_criterio")
     return criterios.find((c) => c.codigo === args.codigo) ?? { error: `No existe el criterio ${args.codigo}` };
   if (name === "buscar_criterios") {
-    const texto = lower(args.texto);
+    const palabras = fold(args.texto).split(/\s+/);
     return criterios
       .filter((c) => !args.servicio || c.aplica_a.includes(String(args.servicio)))
-      .filter((c) => !args.sector || lower(c.sector) === lower(args.sector))
+      .filter((c) => !args.sector || fold(c.sector) === fold(args.sector))
       .filter((c) => !args.automatizable || c.automatizable === args.automatizable)
-      .filter((c) => lower(`${c.item} ${c.criterio} ${c.base_normativa} ${c.fuente_verificacion}`).includes(texto))
+      .filter((c) => {
+        const todo = fold(`${c.item} ${c.criterio} ${c.base_normativa} ${c.fuente_verificacion}`);
+        return palabras.every((p) => todo.includes(p));
+      })
       .slice(0, 20);
   }
   throw new Error(`Herramienta desconocida: ${name}`);

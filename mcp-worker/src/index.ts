@@ -37,7 +37,8 @@ function jsonRpcError(id: unknown, code: number, message: string): Response {
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
-    if (request.method === "GET") {
+    // Un cliente MCP que pide un canal de eventos debe recibir 405: este servidor solo responde POST.
+    if (request.method === "GET" && !request.headers.get("accept")?.includes("text/event-stream")) {
       return new Response(
         "Servidor MCP del Observatorio de Criterios Técnicos (solo lectura). Usar POST con JSON-RPC 2.0.",
         { status: 200 }

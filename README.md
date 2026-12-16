@@ -14,6 +14,8 @@ Sitio publicado: https://martedevs.github.io/observatorio-criterios-tecnicos/
 - **Asistentes de IA** (MCP y WebMCP): [`docs/MCP.md`](docs/MCP.md).
 - **Administración** en Google Sheets con Apps Script: [`appsscript/README.md`](appsscript/README.md).
 
+Para probarlo: [`docs/GUIA.md`](docs/GUIA.md).
+
 Cómo está organizado el código: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Correr en local

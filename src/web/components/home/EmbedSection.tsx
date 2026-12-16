@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useCopy } from "../../hooks/useCopy";
+import McpConnect from "./McpConnect";
 import { Copy, Check, Code2 } from "lucide-react";
 
 export default function EmbedSection() {
@@ -248,6 +249,7 @@ export default function EmbedSection() {
             </p>
           </div>
         </div>
+        <McpConnect />
       </div>
     </section>
   );

@@ -21,17 +21,20 @@ Dirección del servidor:
 https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev
 ```
 
-**En claude.ai**
+Sirve cualquier asistente que admita MCP remoto (HTTP), sin usuario ni clave.
 
-1. Configuración > **Conectores** > **Agregar conector personalizado**.
-2. Nombre: `Observatorio`. URL: la dirección de arriba. No pide usuario ni clave.
-3. En un chat nuevo, activar el conector desde el botón de herramientas y preguntar.
+| Asistente | Cómo se agrega |
+|---|---|
+| claude.ai | Configuración > Conectores > Agregar conector personalizado > pegar la dirección |
+| Claude Code | `claude mcp add --transport http observatorio https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev` |
+| ChatGPT | chatgpt.com/plugins > **+** > Add custom MCP server > dirección, *No authentication* (depende del plan) |
+| Codex | `codex mcp add observatorio --url https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev` |
+| Gemini CLI | `gemini mcp add -s user --transport http observatorio https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev` |
+| Antigravity | `agy mcp add observatorio https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev` |
+| Cursor | en `~/.cursor/mcp.json`: `{"mcpServers":{"observatorio":{"url":"https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev"}}}` |
+| VS Code | en `.vscode/mcp.json`: `{"servers":{"observatorio":{"type":"http","url":"https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev"}}}` |
 
-**En Claude Code**
-
-```sh
-claude mcp add --transport http observatorio https://observatorio-criterios-mcp.observatorio-criterios-mcp-worker.workers.dev
-```
+Si el asistente no admite MCP, puede leer los datos de la [API](API.md).
 
 ### Preguntas para probar
 

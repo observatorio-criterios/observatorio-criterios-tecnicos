@@ -1,9 +1,10 @@
-// Capa de datos en vivo (RF-01/RF-04/RF-17, RNF-08): lee la pestaña `criterios`
+// Capa de datos en vivo: lee la pestaña `criterios`
 // desde VITE_CRITERIOS_CSV_URL — admite tanto el CSV publicado de Sheets como
 // el JSON del endpoint opcional de Apps Script (ver appsscript/README.md) —,
 // con caché local y retorno a la copia de la matriz incluida en el sitio si la fuente en vivo no
 // está configurada o no responde.
-import { SERVICES, type Criterion, type ServiceDefinition } from "./criteriaData";
+import { SERVICES } from "../domain/catalog";
+import { type Criterion, type ServiceDefinition } from "../domain/criteria";
 import seedRows from "./criteria.json";
 import { normStr, mapHeaderToField, buildCriterionFromFields, type CriterionFieldKey } from "./normalize";
 
@@ -15,9 +16,9 @@ export type DataSource = "remote" | "cache" | "seed";
 export interface RemoteCriteriaResult {
   data: Record<string, Criterion[]>;
   source: DataSource;
-  /** Cuándo se obtuvo esta copia (remota o cacheada), para el aviso de RNF-08. */
+  /** Cuándo se obtuvo esta copia (remota o cacheada). */
   fetchedAt: string | null;
-  /** Fecha de corte de los datos (máximo actualizado_el de las filas), para RF-19. */
+  /** Fecha de corte de los datos (máximo actualizado_el de las filas). */
   updatedAt: string | null;
 }
 
@@ -102,7 +103,7 @@ function rowsToCriteriaMap(
     });
     if (!obj.id) continue;
 
-    // Regla del SDD: nunca se borra una fila, se marca Retirado; la página solo
+    // Nunca se borra una fila, se marca Retirado; la página solo
     // muestra las vigentes.
     const estado = normStr(obj.estado || "vigente");
     if (estado.startsWith("retir")) continue;

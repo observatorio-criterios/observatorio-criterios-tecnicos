@@ -1,12 +1,14 @@
 # Observatorio de Criterios Técnicos
 
-> Matriz de criterios técnico-normativos para la aprobación de expedientes
-> técnicos de inversión pública subnacional en Perú (Escuela de Gestión
-> Pública, Universidad del Pacífico, en coordinación con la DGPMI-MEF).
-> Matriz validada de 114 criterios: Salud, Educación, Saneamiento rural y
-> Transportes (vías vecinales).
+> Matriz de criterios técnico-normativos para la aprobación de expedientes técnicos de inversión
+> pública subnacional en Perú (Escuela de Gestión Pública, Universidad del Pacífico, en coordinación
+> con la DGPMI-MEF). 114 criterios: Salud, Educación, Saneamiento rural y Transportes (vías vecinales).
 
-- Página pública (requiere JavaScript): /
-- API de criterios (JSON, sin JavaScript, CC BY 4.0): /api/v1/criterios.json
-- Catálogo de tipologías (JSON): /api/v1/servicios.json
+- Página pública: https://martedevs.github.io/observatorio-criterios-tecnicos/
+- Todos los criterios (JSON, CC BY 4.0): https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/criterios.json
+- Por tipo de proyecto: https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/criterios/{servicio}.json
+- Tipos de proyecto: https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/servicios.json
+- Retirados: https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/retirados.json
+- Esquema: https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/schema.json
+- CSV: https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/criterios.csv
 - Código fuente (MIT): https://github.com/MarteDevs/observatorio-criterios-tecnicos

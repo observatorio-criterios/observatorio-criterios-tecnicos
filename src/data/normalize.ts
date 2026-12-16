@@ -1,4 +1,4 @@
-import { AUTO_LEVELS, type Criterion } from "./criteriaData";
+import { AUTO_LEVELS, type Criterion } from "../domain/criteria";
 
 export const normStr = (s: unknown): string =>
   String(s ?? "")
@@ -68,16 +68,16 @@ export function normalizeDiferencial(raw: string): "Sí" | "No" {
   return normStr(raw).startsWith("s") ? "Sí" : "No";
 }
 
-/** Builds a Criterion from a loosely-typed field bag produced by mapHeaderToField-based parsing. */
+/** Arma un criterio con lo que trae la fila: lo que falta queda vacío, no se inventa. */
 export function buildCriterionFromFields(obj: Partial<Record<CriterionFieldKey, string>>): Criterion {
   return {
-    id: obj.id || `C-${Math.random().toString(36).substring(2, 6)}`,
-    capa: obj.capa || "Sectorial",
-    n: obj.n || "1",
-    item: obj.item || "Ítem sin título",
+    id: obj.id || "",
+    capa: obj.capa || "",
+    n: obj.n || "",
+    item: obj.item || "",
     que: obj.que || "",
-    norma: obj.norma || "Normativa aplicable",
-    fuente: obj.fuente || "-",
+    norma: obj.norma || "",
+    fuente: obj.fuente || "",
     auto: AUTO_LEVELS.find((a) => normStr(a) === normStr(obj.auto)) ?? "",
     dif: normalizeDiferencial(obj.dif || ""),
     enlace_norma: obj.enlace_norma || undefined,

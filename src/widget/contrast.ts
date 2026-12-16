@@ -1,5 +1,5 @@
 // Utilidad WCAG 2.1 sin dependencias, para el chequeo de contraste del widget
-// embebible (RF-14: si el estilo heredado o personalizado no es legible, se
+// embebible (si el estilo heredado o personalizado no es legible, se
 // vuelve al estilo por defecto).
 
 type Rgb = [number, number, number];

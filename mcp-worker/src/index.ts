@@ -1,123 +1,26 @@
-// Cloudflare Worker: servidor MCP remoto (mejora 4, opcional) — expone por
-// HTTP las mismas 4 herramientas de solo lectura que src/webmcp.ts (que solo
-// funciona dentro de un navegador con la API experimental), para cualquier
-// cliente MCP: agentes de backend, como el de expedientecheck.com si lo
-// necesitan. Lee api/v1/{criterios,servicios}.json del sitio ya publicado
-// (Fase 2) — no toca el Sheet, no duplica credenciales, no tiene escritura.
-// GitHub Pages no puede alojar esto (solo sirve archivos estáticos); por eso
-// va en Cloudflare Workers (plan gratuito, costo cero).
-const API_BASE = "https://martedevs.github.io/observatorio-criterios-tecnicos/api/v1";
+// Servidor MCP remoto (Cloudflare Worker): las herramientas de src/agents/tools.ts por HTTP,
+// para asistentes de IA y sistemas como expedientecheck.com. Solo lee la API pública (/api/v2):
+// no toca el Sheet, no guarda credenciales y no escribe nada. Configuración en docs/MCP.md.
+import { TOOLS, runTool, type ToolData } from "../../src/agents/tools";
+
+export interface Env {
+  API_BASE: string;
+}
+
 const PROTOCOL_VERSION = "2025-06-18";
 
-// Mismos nombres de campo que public/api/v1/criterios.json (que son los del
-// tipo Criterion interno, no los nombres largos de columna del Sheet —
-// verificado contra el JSON real publicado, no asumido).
-interface Criterio {
-  id: string;
-  sector?: string;
-  servicio?: string;
-  item: string;
-  que: string;
-  norma: string;
-  fuente: string;
-  auto: string;
-  servicios: string[];
-  dif: string;
-  enlace_norma?: string | null;
-}
-
-interface Servicio {
-  key: string;
-  label: string;
-  sector: string;
-}
-
-async function loadJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}/${path}`, { cf: { cacheTtl: 300, cacheEverything: true } });
+async function loadJson<T>(base: string, path: string): Promise<T> {
+  const res = await fetch(`${base}/${path}`, { cf: { cacheTtl: 300, cacheEverything: true } });
   if (!res.ok) throw new Error(`No se pudo leer ${path} (${res.status})`);
   return res.json();
 }
 
-function summarize(c: Criterio) {
-  return {
-    codigo: c.id,
-    item: c.item,
-    criterio: c.que,
-    norma: c.norma,
-    fuente_verificacion: c.fuente,
-    automatizable: c.auto,
-    diferencial: c.dif === "Sí",
-    enlace_norma: c.enlace_norma ?? null
-  };
-}
-
-const TOOLS = [
-  {
-    name: "listar_servicios",
-    description:
-      "Lista las tipologías de inversión del Observatorio de Criterios Técnicos, con su código, etiqueta y sector.",
-    inputSchema: { type: "object", properties: {} }
-  },
-  {
-    name: "buscar_criterios",
-    description: "Busca criterios técnicos por texto libre, con filtros opcionales de servicio, sector y automatizable.",
-    inputSchema: {
-      type: "object",
-      properties: {
-        texto: { type: "string" },
-        servicio: { type: "string" },
-        sector: { type: "string" },
-        automatizable: { type: "string", enum: ["Automática", "Parcial", "Solo existencia"] }
-      },
-      required: ["texto"]
-    }
-  },
-  {
-    name: "obtener_checklist",
-    description: "Devuelve la lista completa de criterios de una tipología, en orden, incluyendo los transversales.",
-    inputSchema: { type: "object", properties: { servicio: { type: "string" } }, required: ["servicio"] }
-  },
-  {
-    name: "obtener_criterio",
-    description: "Devuelve un criterio técnico específico por su código.",
-    inputSchema: { type: "object", properties: { codigo: { type: "string" } }, required: ["codigo"] }
-  }
-] as const;
-
-export async function callTool(name: string, args: Record<string, unknown>) {
-  if (name === "listar_servicios") {
-    const { servicios } = await loadJson<{ servicios: Servicio[] }>("servicios.json");
-    return servicios.map((s) => ({ codigo: s.key, etiqueta: s.label, sector: s.sector }));
-  }
-
-  const { criterios } = await loadJson<{ criterios: Criterio[] }>("criterios.json");
-
-  if (name === "buscar_criterios") {
-    const texto = String(args.texto || "").toLowerCase();
-    const servicioFiltro = args.servicio ? String(args.servicio) : null;
-    const sectorFiltro = args.sector ? String(args.sector).toLowerCase() : null;
-    const autoFiltro = args.automatizable ? String(args.automatizable) : null;
-    return criterios
-      .filter((c) => !servicioFiltro || c.servicios.includes(servicioFiltro))
-      .filter((c) => !sectorFiltro || (c.sector || "").toLowerCase() === sectorFiltro)
-      .filter((c) => !autoFiltro || c.auto === autoFiltro)
-      .filter((c) => `${c.item} ${c.que} ${c.norma} ${c.fuente}`.toLowerCase().includes(texto))
-      .slice(0, 20)
-      .map(summarize);
-  }
-
-  if (name === "obtener_checklist") {
-    const servicio = String(args.servicio);
-    return criterios.filter((c) => c.servicios.includes(servicio)).map(summarize);
-  }
-
-  if (name === "obtener_criterio") {
-    const codigo = String(args.codigo);
-    const match = criterios.find((c) => c.id === codigo);
-    return match ? summarize(match) : { error: `No se encontró el criterio ${codigo}` };
-  }
-
-  throw new Error(`Herramienta desconocida: ${name}`);
+async function loadData(base: string): Promise<ToolData> {
+  const [{ criterios }, { servicios }] = await Promise.all([
+    loadJson<Pick<ToolData, "criterios">>(base, "criterios.json"),
+    loadJson<Pick<ToolData, "servicios">>(base, "servicios.json")
+  ]);
+  return { criterios, servicios };
 }
 
 function jsonRpcResult(id: unknown, result: unknown): Response {
@@ -133,7 +36,7 @@ function jsonRpcError(id: unknown, code: number, message: string): Response {
 }
 
 export default {
-  async fetch(request: Request): Promise<Response> {
+  async fetch(request: Request, env: Env): Promise<Response> {
     if (request.method === "GET") {
       return new Response(
         "Servidor MCP del Observatorio de Criterios Técnicos (solo lectura). Usar POST con JSON-RPC 2.0.",
@@ -159,7 +62,7 @@ export default {
         return jsonRpcResult(id, {
           protocolVersion: PROTOCOL_VERSION,
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: "observatorio-criterios-tecnicos", version: "1.0.0" },
+          serverInfo: { name: "observatorio-criterios-tecnicos", version: "2.0.0" },
           instructions:
             "Herramientas de solo lectura sobre la matriz de criterios técnicos para expedientes técnicos subnacionales. Matriz validada de 114 criterios (Salud, Educación, Saneamiento y Transportes)."
         });
@@ -171,7 +74,8 @@ export default {
         const name = String(params?.name || "");
         const tool = TOOLS.find((t) => t.name === name);
         if (!tool) return jsonRpcError(id, -32602, `Herramienta desconocida: ${name}`);
-        const result = await callTool(name, (params?.arguments as Record<string, unknown>) || {});
+        const args = (params?.arguments as Record<string, unknown>) || {};
+        const result = runTool(name, args, await loadData(env.API_BASE));
         return jsonRpcResult(id, { content: [{ type: "text", text: JSON.stringify(result) }] });
       }
 

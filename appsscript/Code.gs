@@ -1,4 +1,4 @@
-// Panel de administración de costo cero — Nivel 3 del SDD (Google Sheets + Apps
+// Panel de administración de costo cero — sin costo (Google Sheets + Apps
 // Script, sin AppSheet). Vive dentro del propio Google Sheet: menú "Checklist".
 
 var SHEET_CRITERIOS = "criterios";
@@ -7,7 +7,7 @@ var SHEET_CONFIG = "config";
 var SHEET_LOG = "log_cambios";
 
 // Completa aquí los correos de las 2-3 personas administradoras designadas
-// (RF-02). "Checklist > Configurar protecciones y validaciones" les da
+//. "Checklist > Configurar protecciones y validaciones" les da
 // permiso de edición sobre el rango de datos de `criterios`; nadie fuera de
 // esta lista (ni siquiera con acceso de Editor al archivo) puede tocarlo.
 var ADMIN_EMAILS = [];
@@ -20,20 +20,23 @@ var CRITERIOS_HEADERS = [
 ];
 
 /**
- * Endpoint JSON de solo lectura (RF-01/04, alternativa dinámica al CSV
+ * Endpoint JSON de solo lectura (alternativa dinámica al CSV
  * publicado). Se activa desplegándolo como "Aplicación web" (Implementar >
  * Nueva implementación) — ver appsscript/README.md. No existe doPost ni
  * ninguna función de escritura expuesta aquí: este endpoint físicamente no
  * puede modificar datos, pase lo que pase del lado de quien lo llame.
  *
  * ?sheet=criterios (por defecto): filas Vigente de `criterios`.
+ * ?sheet=retirados: código y fecha de las filas Retirado.
+ * ?sheet=config: versión de los datos y textos de vigencia.
  * ?sheet=catalogos: toda la pestaña `catalogos` tal cual (sin filtro de
  * estado), usada por el sitio para armar las pestañas de tipología solas,
  * sin tocar código, cuando se agrega una fila ahí (lista=servicio).
  */
 function doGet(e) {
   var sheetParam = (e && e.parameter && e.parameter.sheet) || "criterios";
-  var sheetName = sheetParam === "catalogos" ? SHEET_CATALOGOS : SHEET_CRITERIOS;
+  var sheetName = sheetParam === "catalogos" ? SHEET_CATALOGOS : sheetParam === "config" ? SHEET_CONFIG : SHEET_CRITERIOS;
+  var estadoBuscado = sheetParam === "retirados" ? "Retirado" : "Vigente";
 
   var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(sheetName);
   var rows = sheet.getDataRange().getValues();
@@ -45,7 +48,7 @@ function doGet(e) {
       // El filtro Vigente/Retirado solo aplica a `criterios`; `catalogos` no
       // tiene esa columna (estadoIdx = -1) y se devuelve completa.
       if (estadoIdx < 0) return true;
-      return String(r[estadoIdx] || "").trim() === "Vigente";
+      return String(r[estadoIdx] || "").trim() === estadoBuscado;
     })
     .map(function (r) {
       var obj = {};
@@ -57,7 +60,9 @@ function doGet(e) {
         // que el sitio reciba el mismo formato sin importar la fuente.
         obj[h] = value instanceof Date ? Utilities.formatDate(value, "America/Lima", "yyyy-MM-dd") : value;
       });
-      return obj;
+      return sheetParam === "retirados"
+        ? { codigo: obj.codigo, estado: obj.estado, actualizado_el: obj.actualizado_el }
+        : obj;
     });
 
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
@@ -67,6 +72,7 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu("Checklist")
     .addItem("Nuevo criterio", "showNuevoCriterioSidebar")
+    .addItem("Editar criterio y ver historial", "showEditarCriterioSidebar")
     .addItem("Retirar criterio…", "promptRetirarCriterio")
     .addSeparator()
     .addItem("Configurar protecciones y validaciones", "configurarProteccionesYValidaciones")
@@ -75,8 +81,17 @@ function onOpen() {
 }
 
 function showNuevoCriterioSidebar() {
-  var html = HtmlService.createHtmlOutputFromFile("Sidebar").setTitle("Nuevo criterio");
-  SpreadsheetApp.getUi().showSidebar(html);
+  abrirPanel_(false, "Nuevo criterio");
+}
+
+function showEditarCriterioSidebar() {
+  abrirPanel_(true, "Editar criterio");
+}
+
+function abrirPanel_(editar, titulo) {
+  var plantilla = HtmlService.createTemplateFromFile("Sidebar");
+  plantilla.editar = editar;
+  SpreadsheetApp.getUi().showSidebar(plantilla.evaluate().setTitle(titulo));
 }
 
 function irALogCambios() {
@@ -135,6 +150,7 @@ function generarCodigo_(servicioKey) {
  * mismo "siguiente número" antes de que la primera escriba su fila.
  */
 function agregarCriterio(fields) {
+  validarCampos_(fields);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -151,7 +167,83 @@ function agregarCriterio(fields) {
 
     sheet.appendRow(row);
     registrarCambio_("Alta", codigo, "Nuevo criterio agregado desde el panel lateral.");
+    subirVersion_();
+    publicarAhora_();
     return codigo;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// El código, el sector y el servicio no se editan: el código los identifica. Para cambiarlos, retirar y crear.
+var CAMPOS_EDITABLES = [
+  "tipologia", "componente", "item", "criterio", "base_normativa",
+  "fuente_verificacion", "enlace_norma", "automatizable", "orden"
+];
+
+/** Las mismas reglas que exige la publicación: una fila incompleta detendría el sitio. */
+function validarCampos_(fields) {
+  ["componente", "item", "criterio", "base_normativa", "fuente_verificacion"].forEach(function (campo) {
+    if (!String(fields[campo] || "").trim()) throw new Error("Falta completar: " + campo);
+  });
+  if (["Automática", "Parcial", "Solo existencia"].indexOf(fields.automatizable) < 0) throw new Error("Elige si es automatizable.");
+  if (!(Number(fields.orden) >= 1 && Number(fields.orden) % 1 === 0)) throw new Error("El orden debe ser un número entero.");
+  if (fields.enlace_norma && String(fields.enlace_norma).indexOf("https://") !== 0) throw new Error("El enlace debe empezar con https://");
+}
+
+/** Fila (número en la hoja) y valores actuales de un criterio vigente. */
+function buscarCriterio_(codigo) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CRITERIOS);
+  var data = sheet.getDataRange().getValues();
+  for (var i = 1; i < data.length; i++) {
+    if (String(data[i][0]).trim() !== codigo) continue;
+    var valores = {};
+    CRITERIOS_HEADERS.forEach(function (key, c) { valores[key] = String(data[i][c]); });
+    if (valores.estado !== "Vigente") throw new Error("El criterio " + codigo + " está retirado.");
+    return { sheet: sheet, fila: i + 1, valores: valores };
+  }
+  throw new Error("No existe el código " + codigo + ".");
+}
+
+/** Llamado desde el panel: el criterio y sus últimos 10 cambios. */
+function obtenerCriterio(codigo) {
+  var criterio = buscarCriterio_(String(codigo).trim());
+  var log = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_LOG);
+  var historial = (log ? log.getDataRange().getValues() : [])
+    .filter(function (r) { return String(r[3]) === criterio.valores.codigo; })
+    .slice(-10)
+    .reverse()
+    .map(function (r) {
+      var fecha = r[0] instanceof Date ? Utilities.formatDate(r[0], "America/Lima", "yyyy-MM-dd HH:mm") : String(r[0]);
+      return fecha + " · " + r[1] + " · " + r[2] + ": " + r[4];
+    });
+  return { valores: criterio.valores, historial: historial };
+}
+
+/** Guarda solo lo que cambió y registra cada campo con su valor anterior, el nuevo y el motivo. */
+function editarCriterio(codigo, fields, motivo) {
+  if (!String(motivo || "").trim()) throw new Error("Escribe el motivo del cambio.");
+  validarCampos_(fields);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var criterio = buscarCriterio_(codigo);
+    var cambios = CAMPOS_EDITABLES.filter(function (campo) {
+      return fields[campo] !== undefined && String(fields[campo]).trim() !== criterio.valores[campo].trim();
+    });
+    cambios.forEach(function (campo) {
+      var nuevo = String(fields[campo]).trim();
+      criterio.sheet.getRange(criterio.fila, CRITERIOS_HEADERS.indexOf(campo) + 1).setValue(nuevo);
+      registrarCambio_("Edición", codigo,
+        campo + ': "' + criterio.valores[campo] + '" -> "' + nuevo + '". Motivo: ' + String(motivo).trim());
+    });
+    if (cambios.length) {
+      var hoy = Utilities.formatDate(new Date(), "America/Lima", "yyyy-MM-dd");
+      criterio.sheet.getRange(criterio.fila, CRITERIOS_HEADERS.indexOf("actualizado_el") + 1).setValue(hoy);
+      subirVersion_(true);
+      publicarAhora_();
+    }
+    return cambios.length;
   } finally {
     lock.releaseLock();
   }
@@ -169,7 +261,7 @@ function promptRetirarCriterio() {
 }
 
 /**
- * Regla del SDD: nunca se borra una fila; se marca estado=Retirado y la
+ * Nunca se borra una fila; se marca estado=Retirado y la
  * página pública deja de mostrarla, preservando la trazabilidad.
  */
 function retirarCriterio_(codigo) {
@@ -185,6 +277,8 @@ function retirarCriterio_(codigo) {
       sheet.getRange(i + 1, estadoIdx + 1).setValue("Retirado");
       sheet.getRange(i + 1, actualizadoIdx + 1).setValue(hoy);
       registrarCambio_("Retiro", codigo, "Criterio marcado como Retirado desde el menú Checklist.");
+      subirVersion_();
+      publicarAhora_();
       return true;
     }
   }
@@ -222,7 +316,7 @@ function configurarProteccionesYValidaciones() {
   headerProtection.removeEditors(headerProtection.getEditors());
 
   // 1b) Rango de datos (fila 2 en adelante): solo ADMIN_EMAILS puede editar,
-  // nadie más aunque tenga acceso de Editor al archivo (RF-02).
+  // nadie más aunque tenga acceso de Editor al archivo.
   clearRangeProtections_(criterios, 2, lastRow - 1);
   var dataProtection = criterios
     .getRange(2, 1, lastRow - 1, H.length)
@@ -352,4 +446,33 @@ function onEdit(e) {
       : "Celda(s) editada(s) directamente en la fila " + r + ".";
     registrarCambio_("Edición manual", String(codigo), detalle);
   }
+}
+
+/** Altas y retiros suben la versión menor de los datos; las ediciones, el último número (pestaña `config`). */
+function subirVersion_(esEdicion) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_CONFIG);
+  if (!sheet) return;
+  var rows = sheet.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] !== "version") continue;
+    var parts = String(rows[i][1] || "1.0.0").split(".");
+    var menor = Number(parts[1] || 0), parche = Number(parts[2] || 0);
+    sheet.getRange(i + 1, 2).setValue(parts[0] + "." + (esEdicion ? menor + "." + (parche + 1) : menor + 1 + ".0"));
+  }
+}
+
+/**
+ * Pide a GitHub que publique ya, sin esperar la hora. Necesita la propiedad de script GITHUB_TOKEN
+ * (ver docs/API.md); sin ella no hace nada.
+ */
+function publicarAhora_() {
+  var token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
+  if (!token) return;
+  UrlFetchApp.fetch("https://api.github.com/repos/MarteDevs/observatorio-criterios-tecnicos/dispatches", {
+    method: "post",
+    contentType: "application/json",
+    headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
+    payload: JSON.stringify({ event_type: "sheet-actualizado" }),
+    muteHttpExceptions: true
+  });
 }

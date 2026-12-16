@@ -6,7 +6,8 @@
 // ese modo, o si algo falla, se usa la lista fija de criteriaData.ts como
 // respaldo, con un aviso visible (no silencioso) de que no se pudo
 // confirmar la lista en vivo.
-import { SERVICES, type ServiceDefinition } from "./criteriaData";
+import { SERVICES } from "../domain/catalog";
+import { type ServiceDefinition } from "../domain/criteria";
 import { toRows } from "./remoteCriteria";
 
 const CSV_URL = (import.meta.env.VITE_CRITERIOS_CSV_URL as string | undefined)?.trim();

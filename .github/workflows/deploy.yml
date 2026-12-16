@@ -2,7 +2,7 @@ name: Publicar en GitHub Pages
 
 # Push a main: nadie necesita compilar ni subir archivos a mano para
 # cambiar el sitio. La página y el widget siguen leyendo el Sheet en vivo
-# (RNF-02 no depende de este workflow). El "schedule" de abajo es solo para
+# (la disponibilidad del sitio no depende de este workflow). El "schedule" de abajo es solo para
 # refrescar public/api/v1/*.json (el artefacto estático para consumidores
 # externos sin JavaScript) con una frescura razonable entre pushes.
 on:
@@ -11,6 +11,8 @@ on:
   schedule:
     - cron: "0 * * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [sheet-actualizado]
 
 permissions:
   contents: read
@@ -33,7 +35,9 @@ jobs:
 
       - run: bun install --frozen-lockfile
 
-      - name: Generar public/api/v1 (criterios.json, servicios.json)
+      - run: bun run test
+
+      - name: Generar la API (public/api) y validar el Sheet
         run: bun run build:api
         env:
           VITE_CRITERIOS_CSV_URL: ${{ secrets.VITE_CRITERIOS_CSV_URL }}

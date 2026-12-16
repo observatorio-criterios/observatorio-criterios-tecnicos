@@ -3,60 +3,40 @@
 Página pública y widget embebible con la matriz de criterios técnico-normativos
 para la aprobación de expedientes técnicos de inversión pública subnacional
 (Escuela de Gestión Pública, Universidad del Pacífico, en coordinación con la
-DGPMI-MEF). Construido sobre el SDD en
-[`SDD – Checklist de Expedientes Técnicos (widget embebible, costo cero).md`](<SDD – Checklist de Expedientes Técnicos (widget embebible, costo cero).md>).
-
+DGPMI-MEF). 
 Sitio publicado: https://martedevs.github.io/observatorio-criterios-tecnicos/
 
-## Arquitectura
+## Qué incluye
 
-- **Fuente de datos**: Google Sheets. Se edita ahí (menú "Checklist" vía
-  Apps Script, o directo en la celda) — ver [`appsscript/README.md`](appsscript/README.md).
-- **Página y widget**: SPA en React 19 + Vite + Tailwind 4 (`src/App.tsx`).
-  Lee los criterios en vivo desde la URL configurada en
-  `VITE_CRITERIOS_CSV_URL` (CSV publicado de Sheets o el endpoint JSON del
-  propio Apps Script — el código detecta cuál es), con caché local y datos
-  de ejemplo como último respaldo.
-- **Widget embebible** (`src/widget/`): versión sin React, web component
-  `<checklist-expedientes>`, <30 KB — se genera aparte con `bun run build:widget`.
-- **Despliegue**: GitHub Pages vía `.github/workflows/deploy.yml`, automático
-  en cada push a `main`, y cada hora por `schedule`.
+- **Página** con los criterios por sector y tipo de proyecto (React + Vite + Tailwind).
+- **Widget** `<checklist-expedientes>` para insertar en otro sitio (menos de 30 KB).
+- **API** JSON y CSV: [`docs/API.md`](docs/API.md).
+- **Asistentes de IA** (MCP y WebMCP): [`docs/MCP.md`](docs/MCP.md).
+- **Administración** en Google Sheets con Apps Script: [`appsscript/README.md`](appsscript/README.md).
 
-## API de solo lectura
-
-Para quien no ejecuta JavaScript (buscadores, agentes, integraciones de
-terceros): `scripts/build_api.ts` genera en cada build
-`public/api/v1/criterios.json` y `servicios.json` — mismo origen, CC BY 4.0,
-sin cuotas ni redirección del endpoint de Apps Script. La página y el
-widget no leen de ahí; siguen en vivo, sin cambios.
-
-```
-GET /api/v1/criterios.json   # criterios Vigente, con metadatos de versión/licencia
-GET /api/v1/servicios.json   # catálogo de tipologías
-```
-
-El dataset está marcado `"estado_dataset": "validado"`: 114 criterios.
-
-## Actualizar desde las matrices
-
-Con las matrices sectoriales `.xlsx` en la raíz (no se versionan: traen
-comentarios internos de los talleres): `bun run import:matrices` y luego
-`bun run export:sheet-seed`. El importador regenera `src/data/criteria.json`
-y el segundo comando los CSV para el Google Sheet.
-
-Operación completa (transferencia de cuentas, flujo de actualización,
-limitaciones conocidas): [`ENTREGA.md`](ENTREGA.md).
+Cómo está organizado el código: [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md).
 
 ## Correr en local
 
-**Requisitos**: [Bun](https://bun.sh).
+Requiere [Bun](https://bun.sh).
 
-1. `bun install`
-2. Copiar `.env.local.example` a `.env.local` y completar `VITE_CRITERIOS_CSV_URL`
-   (opcional — sin esto se usan los datos de ejemplo)
-3. `bun run dev`
+```sh
+bun install
+cp .env.local.example .env.local   # opcional: URL del Sheet; sin ella se usa la copia incluida
+bun run dev
+```
+
+| Comando | Hace |
+|---|---|
+| `bun run lint` / `bun run test` | Revisa tipos y pruebas |
+| `bun run build` / `bun run build:widget` | Compila la página y el widget |
+| `bun run build:api` | Valida los datos y genera `public/api/` |
+| `bun run import:matrices` | Lee los Excel de `matrices/` |
+| `bun run export:sheet-seed` | Genera los CSV para el Sheet |
+
+Cada `push` a `main` publica en GitHub Pages (`.github/workflows/deploy.yml`).
 
 ## Licencia
 
-Código bajo MIT ([`LICENSE`](LICENSE)). Los datos (criterios técnicos en
-`data-export/`) bajo CC BY 4.0.
+Código bajo MIT ([`LICENSE`](LICENSE)). Criterios (`data-export/`, `src/data/criteria.json` y la API)
+bajo CC BY 4.0.

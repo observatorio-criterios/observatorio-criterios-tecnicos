@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://martedevs.github.io/observatorio-criterios-tecnicos/sitemap.xml

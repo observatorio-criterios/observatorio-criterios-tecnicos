@@ -22,7 +22,29 @@
     <meta property="og:title" content="Observatorio de Criterios Técnicos para Expedientes Técnicos Subnacionales" />
     <meta property="og:description" content="Espacio académico de sistematización de la Escuela de Gestión Pública de la Universidad del Pacífico y la DGPMI del MEF para expedientes técnicos de inversión pública subnacional." />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://martedevs.github.io/observatorio-criterios-tecnicos/" />
+    <meta property="og:image" content="https://martedevs.github.io/observatorio-criterios-tecnicos/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://martedevs.github.io/observatorio-criterios-tecnicos/" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Dataset",
+        "name": "Criterios técnicos para expedientes técnicos de inversión pública subnacional",
+        "description": "Matriz de criterios técnico-normativos de Salud, Educación, Saneamiento rural y Transportes para la revisión de expedientes técnicos en el Perú.",
+        "url": "https://martedevs.github.io/observatorio-criterios-tecnicos/",
+        "inLanguage": "es",
+        "license": "https://creativecommons.org/licenses/by/4.0/",
+        "isAccessibleForFree": true,
+        "creator": { "@type": "Organization", "name": "Escuela de Gestión Pública, Universidad del Pacífico" },
+        "distribution": [
+          { "@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": "https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/criterios.json" },
+          { "@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": "https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/criterios.csv" }
+        ]
+      }
+    </script>
     <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-serif.woff2" as="font" type="font/woff2" crossorigin />
   </head>
@@ -32,7 +54,7 @@
       if (/[?&](embed|sector)=/.test(location.search)) document.write("<style>#root:not([data-ready]){visibility:hidden}</style>");
     </script>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="/src/web/main.tsx"></script>
   </body>
 </html>
 

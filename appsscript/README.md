@@ -1,10 +1,9 @@
-# Panel de administración (Nivel 3 — Sheets + Apps Script)
+# Panel de administración (Sheets + Apps Script)
 
-Respaldo garantizado de costo cero del SDD: no depende de AppSheet. Corre
-dentro del propio Google Sheet que ya tiene las 4 pestañas generadas por
-`bun run export:sheet-seed` (`criterios`, `catalogos`, `config`, `log_cambios`).
+Corre dentro del propio Google Sheet, sin costo. El Sheet tiene 4 pestañas (`criterios`, `catalogos`,
+`config`, `log_cambios`), que se generan con `bun run export:sheet-seed`.
 
-## Puesta en marcha (lo hace la institución propietaria, no el consultor)
+## Puesta en marcha
 
 1. Crear el Google Sheet en la cuenta de la institución propietaria y pegar
    el contenido de `data-export/sheets/*.csv`, una pestaña por archivo.
@@ -15,7 +14,7 @@ dentro del propio Google Sheet que ya tiene las 4 pestañas generadas por
 4. Copiar `.clasp.json.example` a `.clasp.json` dentro de esta carpeta y pegar
    el Script ID del paso 2.
 5. Antes de subir el código, editar `Code.gs` y completar `ADMIN_EMAILS` con
-   los correos de las 2-3 personas administradoras designadas (RF-02). Sin
+   los correos de las 2-3 personas administradoras designadas. Sin
    esto, el paso 7 deja el rango de datos sin ningún editor más que el
    propietario del archivo.
 6. `clasp push` desde esta carpeta (`appsscript/`) para subir `Code.gs`,
@@ -60,7 +59,7 @@ las filas `lista = servicio` de `catalogos` (`${URL}?sheet=catalogos`, el
 mismo `doGet` con un parámetro). Para agregar una tipología nueva, un
 administrador solo necesita agregar una fila ahí (`codigo`, `etiqueta`,
 `sector`) y empezar a cargar criterios con ese `servicio` — no hace falta
-pedirle al consultor que edite código. Si la fuente configurada es el CSV
+editar código. Si la fuente configurada es el CSV
 publicado simple (sin este endpoint), o si falla la lectura de `catalogos`,
 el sitio muestra un aviso visible y usa la lista fija de siempre como
 respaldo, para no quedar sin pestañas.
@@ -70,8 +69,11 @@ respaldo, para no quedar sin pestañas.
 - **Checklist > Nuevo criterio**: abre un formulario lateral con listas
   dependientes (sector → servicio); genera el código automáticamente y
   registra el alta en `log_cambios`.
+- **Checklist > Editar criterio y ver historial**: carga un criterio por código, muestra sus últimos
+  cambios y guarda lo modificado con un motivo obligatorio. En `log_cambios` queda el valor anterior,
+  el nuevo, quién y cuándo. Código, sector y servicio no se editan.
 - **Checklist > Retirar criterio…**: pide el código y marca
-  `estado = Retirado` sin borrar la fila (regla del SDD: se preserva
+  `estado = Retirado` sin borrar la fila (se preserva la
   trazabilidad y los códigos no se reutilizan).
 - **Checklist > Ver registro de cambios**: salta a la pestaña
   `log_cambios` (quién, cuándo, qué acción, sobre qué código).
@@ -79,10 +81,7 @@ respaldo, para no quedar sin pestañas.
   trigger (`onEdit` en `Code.gs`) estampa `actualizado_el` y deja el rastro
   en `log_cambios`, sin que haga falta pasar por el menú ni instalar nada.
 
-## Qué no hace este nivel
+## Cuidado
 
-No reemplaza a AppSheet si la institución ya lo tiene disponible (Niveles 1
-o 2 del SDD) — es la alternativa cuando AppSheet no es viable. Las
-protecciones de rango deben revisarse después de cualquier cambio grande de
-columnas en `criterios`, o cuando cambie la lista de administradores (editar
-`ADMIN_EMAILS` y volver a correr el paso 8).
+Revisar las protecciones de rango tras cambiar columnas en `criterios` o la lista de administradores
+(editar `ADMIN_EMAILS` y repetir el paso 8).

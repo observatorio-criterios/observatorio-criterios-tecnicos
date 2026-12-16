@@ -8,5 +8,7 @@ public/api/
 appsscript/.clasp.json
 .wrangler/
 # matrices de origen: incluyen comentarios internos de talleres
-/*.xlsx
+/matrices/
 dist-ssr
+# notas internas del equipo: no se publican
+/notas/

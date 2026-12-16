@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import type { Criterion, ServiceDefinition } from "./criteriaData";
+import type { Criterion, ServiceDefinition } from "../domain/criteria";
 import {
   normStr,
   mapHeaderToField,

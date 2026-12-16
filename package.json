@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build && vite build --ssr src/prerender.tsx --outDir dist-ssr && node scripts/prerender.mjs",
+    "build": "vite build && vite build --ssr src/web/prerender.tsx --outDir dist-ssr && node scripts/build/prerender.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "import:matrices": "bun run scripts/import_matrices.ts",
-    "export:sheet-seed": "tsx scripts/export_sheet_seed.ts",
+    "test": "bun test tests",
+    "import:matrices": "bun run scripts/data/import_matrices.ts",
+    "export:sheet-seed": "tsx scripts/data/export_sheet_seed.ts",
     "build:widget": "vite build --config vite.widget.config.ts",
-    "build:api": "bun run scripts/build_api.ts"
+    "build:api": "bun run scripts/build/build_api.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
@@ -27,9 +28,7 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
-    "autoprefixer": "^10.4.21",
     "esbuild": "^0.25.0",
-    "sharp": "^0.35.4",
     "tailwindcss": "^4.3.3",
     "tsx": "^4.21.0",
     "typescript": "^7.0.2"

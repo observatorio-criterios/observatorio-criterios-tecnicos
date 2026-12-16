@@ -21,6 +21,11 @@
     </style>
   </head>
   <body>
+    <div id="buscar" style="display:none">
+      <label for="codigo">Código del criterio</label>
+      <input id="codigo" type="text" placeholder="Ej. MINSA-S1-01" />
+      <button onclick="cargar()">Cargar</button>
+    </div>
     <label for="sector">Sector</label>
     <select id="sector"></select>
 
@@ -54,8 +59,14 @@
     <label for="orden">Orden (número)</label>
     <input id="orden" type="number" min="1" value="1" />
 
+    <div id="motivoBox" style="display:none">
+      <label for="motivo">Motivo del cambio</label>
+      <textarea id="motivo"></textarea>
+    </div>
+
     <button id="submitBtn" onclick="submitForm()">Agregar criterio</button>
     <div id="status"></div>
+    <div id="historial"></div>
 
     <script>
       function fillSelect(select, items, labelKey, valueKey) {
@@ -66,6 +77,50 @@
           opt.textContent = it[labelKey] || it[valueKey];
           select.appendChild(opt);
         });
+      }
+
+      var EDITAR = <?!= editar ?>;
+      var EDITABLES = ["tipologia", "componente", "item", "criterio", "base_normativa", "fuente_verificacion", "enlace_norma", "automatizable", "orden"];
+      var cargado = null;
+      var el = function (id) { return document.getElementById(id); };
+
+      function mostrar(texto, clase) {
+        el("status").textContent = texto;
+        el("status").className = clase || "";
+      }
+
+      if (EDITAR) {
+        el("buscar").style.display = el("motivoBox").style.display = "block";
+        el("submitBtn").textContent = "Guardar cambios";
+        el("submitBtn").disabled = true;
+        ["sector", "servicio"].forEach(function (id) { el(id).disabled = true; });
+      }
+
+      function cargar() {
+        cargado = null;
+        el("submitBtn").disabled = true;
+        el("historial").textContent = "";
+        mostrar("Cargando…");
+        google.script.run
+          .withSuccessHandler(function (r) {
+            cargado = r.valores.codigo;
+            ["sector", "servicio"].concat(EDITABLES).forEach(function (id) {
+              var campo = el(id), valor = r.valores[id];
+              if (campo.tagName === "SELECT" && !Array.prototype.some.call(campo.options, function (o) { return o.value === valor; }))
+                campo.add(new Option(valor, valor));
+              campo.value = valor;
+            });
+            el("motivo").value = "";
+            el("submitBtn").disabled = false;
+            r.historial.forEach(function (linea) {
+              var p = document.createElement("p");
+              p.textContent = linea;
+              el("historial").appendChild(p);
+            });
+            mostrar(r.historial.length ? "Historial (más reciente primero):" : "Sin cambios registrados.", "ok");
+          })
+          .withFailureHandler(function (err) { mostrar("Error: " + err.message, "err"); })
+          .obtenerCriterio(el("codigo").value);
       }
 
       var catalogos = { sectores: [], servicios: [], tipologias: [], automatizables: [] };
@@ -104,8 +159,8 @@
           orden: document.getElementById("orden").value || "1"
         };
 
-        if (!fields.componente || !fields.item || !fields.criterio || !fields.base_normativa) {
-          statusEl.textContent = "Completa componente, ítem, criterio y base normativa.";
+        if (!fields.componente || !fields.item || !fields.criterio || !fields.base_normativa || !fields.fuente_verificacion) {
+          statusEl.textContent = "Completa componente, ítem, criterio, base normativa y fuente de verificación.";
           statusEl.className = "err";
           return;
         }
@@ -113,6 +168,17 @@
         btn.disabled = true;
         statusEl.textContent = "Guardando…";
         statusEl.className = "";
+
+        if (EDITAR) {
+          google.script.run
+            .withSuccessHandler(function (n) {
+              if (n) cargar();
+              else { mostrar("No hay cambios que guardar."); btn.disabled = false; }
+            })
+            .withFailureHandler(function (err) { mostrar("Error: " + err.message, "err"); btn.disabled = false; })
+            .editarCriterio(cargado, fields, el("motivo").value);
+          return;
+        }
 
         google.script.run
           .withSuccessHandler(function (codigo) {

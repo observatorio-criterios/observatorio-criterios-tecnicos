@@ -9,3 +9,4 @@ appsscript/.clasp.json
 .wrangler/
 # matrices de origen: incluyen comentarios internos de talleres
 /*.xlsx
+dist-ssr

@@ -1,18 +1,7 @@
-import { useMemo, useState } from "react";
 import { MESAS_DATA } from "../data/criteriaData";
 import { Calendar } from "lucide-react";
 
 export default function CalendarSection() {
-  // Calendar filter state
-  const [calendarFilter, setCalendarFilter] = useState<"all" | "confirmed" | "pending">("all");
-
-  // Filtered calendar mesas
-  const filteredMesas = useMemo(() => {
-    if (calendarFilter === "confirmed") return MESAS_DATA.filter((m) => m.ok);
-    if (calendarFilter === "pending") return MESAS_DATA.filter((m) => !m.ok);
-    return MESAS_DATA;
-  }, [calendarFilter]);
-
   return (
     <section
       id="calendario"
@@ -27,48 +16,14 @@ export default function CalendarSection() {
                 Calendario de Mesas Técnicas
               </h2>
               <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
-                Cronograma de sesiones de contraste y validación técnica
+                Sesiones de contraste y validación técnica
               </p>
             </div>
-          </div>
-
-          {/* Status Filter */}
-          <div className="flex items-center gap-1 text-xs border border-slate-300 dark:border-slate-700 rounded p-0.5 bg-white dark:bg-slate-800">
-            <button
-              onClick={() => setCalendarFilter("all")}
-              className={`px-3 py-1 rounded transition-colors ${
-                calendarFilter === "all"
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold"
-                  : "text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              Todas
-            </button>
-            <button
-              onClick={() => setCalendarFilter("confirmed")}
-              className={`px-3 py-1 rounded transition-colors ${
-                calendarFilter === "confirmed"
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold"
-                  : "text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              Confirmadas
-            </button>
-            <button
-              onClick={() => setCalendarFilter("pending")}
-              className={`px-3 py-1 rounded transition-colors ${
-                calendarFilter === "pending"
-                  ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900 font-semibold"
-                  : "text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              Por confirmar
-            </button>
           </div>
         </div>
 
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded divide-y divide-slate-200 dark:divide-slate-700">
-          {filteredMesas.map((m) => {
+          {MESAS_DATA.map((m) => {
             const dateObj = m.fecha ? new Date(`${m.fecha}T12:00:00`) : null;
             return (
               <div
@@ -109,7 +64,7 @@ export default function CalendarSection() {
                           : "bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300"
                       }`}
                     >
-                      {m.ok ? "Confirmada" : "En coordinación"}
+                      {m.ok ? "Realizada" : "En coordinación"}
                     </span>
                   </div>
                   <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-2">

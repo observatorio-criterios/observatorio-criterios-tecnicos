@@ -1,0 +1,334 @@
+[
+ {
+  "tema": "Riesgos",
+  "fuente": "SIGRID (CENEPRED)",
+  "permite": "Mapas de peligro, vulnerabilidad y escenarios de riesgo",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MINSA-S7-04",
+   "MINSA-S7-05",
+   "MINEDU-S3-12"
+  ]
+ },
+ {
+  "tema": "Riesgos",
+  "fuente": "Peligros geológicos (INGEMMET, GEOCATMIN)",
+  "permite": "Deslizamientos, huaicos y otros peligros geológicos",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MINSA-S7-04",
+   "MINSA-S7-05",
+   "MINEDU-S3-12"
+  ]
+ },
+ {
+  "tema": "Riesgos",
+  "fuente": "Fajas marginales y zonas inundables (ANA)",
+  "permite": "Riesgo de inundación y restricciones por cauces",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MINSA-S7-04",
+   "MINSA-S7-05",
+   "MINEDU-S3-12"
+  ]
+ },
+ {
+  "tema": "Riesgos",
+  "fuente": "GeoInvierte (MEF)",
+  "permite": "Ubicación de inversiones y capas de peligros",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MINSA-S7-04",
+   "MINSA-S7-05"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Precios promedio de materiales de construcción (MVCS e INEI)",
+  "permite": "Precios de cemento, ladrillos, agregados, acero y otros; variación mensual (Lima Metropolitana)",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MINSA-S8-01",
+   "MINEDU-E-N6"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Índices Unificados de Precios de la Construcción (INEI)",
+  "permite": "Variación mensual por área geográfica; sirve para revisar fórmulas polinómicas, no precios en soles",
+  "acceso": "Público en línea (resolución jefatural mensual)",
+  "criterios": [
+   "MINSA-S8-01",
+   "MINEDU-E-N6"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Revista Costos (Constructivo)",
+  "permite": "Catálogo mensual de precios de materiales, mano de obra y equipos por región",
+  "acceso": "Privado, de pago (suscripción de la entidad)",
+  "criterios": [
+   "MINSA-S8-01",
+   "MINEDU-E-N6"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Tabla salarial de construcción civil (acuerdo CAPECO y FTCCP)",
+  "permite": "Jornales de mano de obra de construcción civil",
+  "acceso": "Público",
+  "criterios": [
+   "MINSA-S8-01",
+   "MINEDU-E-N6"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Banco de Inversiones (MEF)",
+  "permite": "Costo por m² o por cama de proyectos similares",
+  "acceso": "Público en línea, por CUI",
+  "criterios": [
+   "MINSA-S8-01",
+   "MINEDU-E-N6"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Valores Unitarios Oficiales de Edificación (RM N° 413-2026-VIVIENDA, año 2027)",
+  "permite": "Valor por m² según categoría estructural y región; referencia de orden de magnitud",
+  "acceso": "Público",
+  "criterios": [
+   "MINSA-S8-01"
+  ]
+ },
+ {
+  "tema": "Equipo y laboratorio",
+  "fuente": "Consulta RUC (SUNAT)",
+  "permite": "Actividad económica de ensayos y análisis técnicos del laboratorio",
+  "acceso": "Público en línea, por RUC",
+  "criterios": [
+   "MINSA-S5-01",
+   "MINEDU-E-N2"
+  ]
+ },
+ {
+  "tema": "Equipo y laboratorio",
+  "fuente": "Proveedores sancionados (OECE)",
+  "permite": "Sanción vigente del consultor para contratar con el Estado",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MINSA-S9-03",
+   "MINEDU-T-03"
+  ]
+ },
+ {
+  "tema": "Población y ámbito",
+  "fuente": "Censo y directorio de centros poblados (INEI)",
+  "permite": "Población por centro poblado (ámbito rural, hasta 2 000 habitantes) y brecha",
+  "acceso": "Público en línea, por código de centro poblado",
+  "criterios": [
+   "MVCS-N7",
+   "MVCS-N10",
+   "MVCS-S5-03"
+  ]
+ },
+ {
+  "tema": "Sistema existente",
+  "fuente": "DATASS (MVCS)",
+  "permite": "Estado registrado del sistema, prestador y cobertura",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MVCS-S5-02",
+   "MVCS-S4-05 / S5-05",
+   "MVCS-N6"
+  ]
+ },
+ {
+  "tema": "Sistema existente",
+  "fuente": "Informes de fiscalización y fichas de SUNASS (ámbito rural)",
+  "permite": "Estado real de la prestación, para contrastar con el DATASS",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MVCS-S5-02"
+  ]
+ },
+ {
+  "tema": "Costos",
+  "fuente": "Costos per cápita máximos de saneamiento rural (OI-MVCS, abril de 2026)",
+  "permite": "Costo per cápita del ET frente al máximo por región, fuente y opción tecnológica",
+  "acceso": "Oficio e informe técnico del MVCS",
+  "criterios": [
+   "MVCS-T-01",
+   "MVCS-N13"
+  ]
+ },
+ {
+  "tema": "Calidad del agua",
+  "fuente": "Directorio de laboratorios acreditados (INACAL) y código QR del informe",
+  "permite": "Acreditación vigente del laboratorio que hizo el análisis",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MVCS-N1"
+  ]
+ },
+ {
+  "tema": "Agua y cauces",
+  "fuente": "SISGED y SNIRH (ANA)",
+  "permite": "Resoluciones de disponibilidad hídrica, autorizaciones y fajas marginales",
+  "acceso": "Público en línea (SISGED con clave del expediente)",
+  "criterios": [
+   "MVCS-S4-02",
+   "MVCS-N11",
+   "MVCS-N12"
+  ]
+ },
+ {
+  "tema": "Ambiental",
+  "fuente": "GEO ANP (SERNANP)",
+  "permite": "Superposición con áreas naturales protegidas, zonas de amortiguamiento y ACR",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MVCS-S4-07 / S5-07"
+  ]
+ },
+ {
+  "tema": "Arqueología",
+  "fuente": "SIGDA (Ministerio de Cultura)",
+  "permite": "Superposición con sitios arqueológicos declarados",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MVCS-N3"
+  ]
+ },
+ {
+  "tema": "Terrenos",
+  "fuente": "Búsqueda catastral (SUNARP) y SINABIP (SBN)",
+  "permite": "Titularidad y superposición de los terrenos de los componentes",
+  "acceso": "A solicitud o en línea",
+  "criterios": [
+   "MVCS-N4"
+  ]
+ },
+ {
+  "tema": "Otras inversiones",
+  "fuente": "Banco de Inversiones y PMI (MEF)",
+  "permite": "Otras inversiones en la localidad (pistas, veredas, vías) e interferencias",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MVCS-N8"
+  ]
+ },
+ {
+  "tema": "Riesgos",
+  "fuente": "SIGRID (CENEPRED) e INGEMMET",
+  "permite": "Peligros en la ubicación de captación, reservorio y líneas",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MVCS-S4-03",
+   "MVCS-N9"
+  ]
+ },
+ {
+  "tema": "Equipo",
+  "fuente": "Habilitación en línea del CIP",
+  "permite": "Habilitación de los profesionales que firman el ET",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MVCS-T-03"
+  ]
+ },
+ {
+  "tema": "Clasificación",
+  "fuente": "Clasificador de Rutas y mapa vial del SINAC (MTC)",
+  "permite": "Código de ruta, jerarquía y competencia de la vía",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MTC-S6-01 / S7-01"
+  ]
+ },
+ {
+  "tema": "Clasificación",
+  "fuente": "Banco de Inversiones (MEF)",
+  "permite": "Tramos, metas y costo viable frente al ET",
+  "acceso": "Público en línea, por CUI",
+  "criterios": [
+   "MTC-T-01",
+   "MTC-T-04"
+  ]
+ },
+ {
+  "tema": "Riesgos",
+  "fuente": "SIGRID (CENEPRED) y GEOCATMIN (INGEMMET)",
+  "permite": "Peligros geológicos e hidrometeorológicos a lo largo del trazo",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MTC-S6-12 / S7-09",
+   "MTC-N1"
+  ]
+ },
+ {
+  "tema": "Hidrología",
+  "fuente": "Estaciones y datos del SENAMHI",
+  "permite": "Información pluviométrica usada en el estudio hidrológico",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MTC-S6-07",
+   "MTC-S6-08"
+  ]
+ },
+ {
+  "tema": "Agua y cauces",
+  "fuente": "Fajas marginales (ANA)",
+  "permite": "Obras en cauces y fajas marginales que requieren autorización",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MTC-S6-07",
+   "MTC-S6-08"
+  ]
+ },
+ {
+  "tema": "Ambiental",
+  "fuente": "GEO ANP (SERNANP)",
+  "permite": "Superposición con áreas naturales protegidas (define FITSA o SEIA)",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MTC-S6-11 / S7-08"
+  ]
+ },
+ {
+  "tema": "Arqueología",
+  "fuente": "SIGDA (Ministerio de Cultura)",
+  "permite": "Superposición con sitios arqueológicos",
+  "acceso": "Público en línea, por coordenadas",
+  "criterios": [
+   "MTC-N4"
+  ]
+ },
+ {
+  "tema": "Emergencias",
+  "fuente": "Decretos de Estado de Emergencia (El Peruano)",
+  "permite": "Ámbito y vigencia de la declaratoria para las IOARR de emergencia",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MTC-S7-07"
+  ]
+ },
+ {
+  "tema": "Predios",
+  "fuente": "Base gráfica de SUNARP",
+  "permite": "Afectaciones prediales en el derecho de vía",
+  "acceso": "A solicitud o con pago",
+  "criterios": [
+   "MTC-S6-09"
+  ]
+ },
+ {
+  "tema": "Equipo",
+  "fuente": "Habilitación en línea del CIP; proveedores sancionados (OECE)",
+  "permite": "Habilitación de los especialistas y sanción vigente del consultor",
+  "acceso": "Público en línea",
+  "criterios": [
+   "MTC-T-03"
+  ]
+ }
+]

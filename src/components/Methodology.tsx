@@ -1,3 +1,4 @@
+import { SECTOR_INFO, SECTOR_NAMES } from "../data/criteriaData";
 import { formatBusinessDate } from "../data/format";
 import { CheckCircle2, XCircle, FileText, Building2, Info, AlertCircle } from "lucide-react";
 
@@ -74,6 +75,18 @@ export default function Methodology({ dataUpdatedAt }: { dataUpdatedAt: string |
             </ul>
           </div>
         </div>
+
+        <h3 className="font-display text-lg font-medium text-slate-900 dark:text-slate-100 mt-8 mb-3">
+          Cómo se revisó cada sector
+        </h3>
+        <dl className="border border-slate-200 dark:border-slate-700 rounded divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+          {Object.entries(SECTOR_INFO).map(([sector, info]) => (
+            <div key={sector} className="p-3 grid grid-cols-1 sm:grid-cols-4 gap-1">
+              <dt className="font-semibold text-slate-900 dark:text-slate-100">{SECTOR_NAMES[sector]}</dt>
+              <dd className="sm:col-span-3 text-slate-700 dark:text-slate-300">{info.revision}</dd>
+            </div>
+          ))}
+        </dl>
 
         <div className="mt-8 p-4 bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 rounded flex items-center gap-2">
           <AlertCircle size={16} className="text-amber-600 shrink-0" />

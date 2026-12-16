@@ -19,16 +19,8 @@ const TIPOLOGIA: Record<string, string> = {
   ALL: "Ambas", "eess-c": "Creación", "eess-m": "Mejoramiento", "ie-m": "Mejoramiento",
   "san-c": "Creación", "san-a": "Ampliación", "via-m": "Mejoramiento", "via-r": "Rehabilitación"
 };
-// Criterios de Educación que no estaban en el checklist inicial: la matriz no les da título.
-const TITULOS: Record<string, string> = {
-  "E-N1": "Factibilidades de servicios y obras complementarias",
-  "E-N2": "Estudio de mecánica de suelos y topografía",
-  "E-N3": "Manual de operación y mantenimiento",
-  "E-N4": "Parámetros urbanísticos y edificatorios",
-  "E-N5": "Certificado de inexistencia de restos arqueológicos (CIRA)",
-  "E-N6": "Presupuesto, costos y cronogramas",
-  "E-N7": "Plan de contingencia"
-};
+// Solo Estado y Origen: las demás columnas de revisión recogen opiniones de sectores y mesas.
+const revision: Record<string, { estado: string; origen: string }> = {};
 
 const rows = MATRICES.flatMap(({ sector, file, col, map }) => {
   const raw = XLSX.utils.sheet_to_json<string[]>(XLSX.read(readFileSync(file)).Sheets.Criterios, { header: 1, defval: "" });
@@ -39,7 +31,9 @@ const rows = MATRICES.flatMap(({ sector, file, col, map }) => {
     .filter((o) => o.ID)
     .map((o, i) => {
       const servicio = (map as Record<string, string>)[col ? o[col] : ""];
-      const item = TITULOS[o.ID] ?? (o.Criterio || o["Checklist inicial"]?.split(/\.\s/)[0]);
+      // Siempre texto del Excel: título de "Criterio" o del checklist; los que no lo tienen usan "Tema".
+      const checklist = o["Checklist inicial"]?.startsWith("—") ? "" : o["Checklist inicial"]?.split(/\.\s/)[0];
+      const item = o.Criterio || checklist || o.Tema;
       const auto = o["¿Automatizable por la herramienta?"];
       const row = {
         codigo: `${sector}-${o.ID}`,
@@ -57,6 +51,8 @@ const rows = MATRICES.flatMap(({ sector, file, col, map }) => {
         estado: "Vigente",
         actualizado_el: FECHA
       };
+      assert(o.Estado && o.Origen, `${row.codigo}: falta Estado u Origen`);
+      revision[row.codigo] = { estado: o.Estado, origen: o.Origen };
       for (const [k, v] of Object.entries(row)) assert(k === "enlace_norma" || v, `${row.codigo}: falta ${k}`);
       return row;
     });
@@ -64,5 +60,30 @@ const rows = MATRICES.flatMap(({ sector, file, col, map }) => {
 
 assert.equal(rows.length, 114, "La matriz consolidada tiene 114 criterios");
 assert.equal(new Set(rows.map((r) => r.codigo)).size, rows.length, "códigos repetidos");
+writeFileSync("public/revision.json", JSON.stringify(revision, null, 1) + "\n");
 writeFileSync("src/data/criteria.json", JSON.stringify(rows, null, 1) + "\n");
 console.log(`${rows.length} criterios -> src/data/criteria.json`);
+
+// Fuentes de contraste externo -> public/contraste.json (las leen la página y el widget).
+const SECTOR_CODE: Record<string, string> = { Salud: "MINSA", "Educación": "MINEDU", Saneamiento: "MVCS", Transportes: "MTC" };
+const consolidated = XLSX.read(readFileSync("Anexo1_Matriz_consolidada_cuatro_sectores.xlsx"));
+const table = XLSX.utils.sheet_to_json<string[]>(consolidated.Sheets.Contraste_externo, { header: 1, defval: "" });
+const head = table.findIndex((r) => r.includes("Fuente externa"));
+const contraste = table
+  .slice(head + 1)
+  .filter((r) => String(r[2]).trim())
+  .map(([sector, tema, fuente, permite, acceso, refs]) => {
+    // "Salud S7-04, S7-05; Educación S3-12" o, con un solo sector en la primera columna, "N7, N10".
+    const criterios = String(refs).split(";").flatMap((part) => {
+      const code = SECTOR_CODE[Object.keys(SECTOR_CODE).find((n) => part.trim().startsWith(n)) ?? String(sector)];
+      return (part.match(/E-N\d+|[ST]\d*-\d+|N\d+/g) ?? []).map((id) => {
+        const found = rows.find((c) => c.sector === code && c.codigo.slice(code.length + 1).split(" / ").includes(id));
+        assert(found, `contraste "${fuente}": no existe el criterio ${code} ${id}`);
+        return found.codigo;
+      });
+    });
+    assert(criterios.length, `contraste "${fuente}": sin criterios`);
+    return { tema, fuente, permite, acceso, criterios: [...new Set(criterios)] };
+  });
+writeFileSync("public/contraste.json", JSON.stringify(contraste, null, 1) + "\n");
+console.log(`${contraste.length} fuentes de contraste -> public/contraste.json`);

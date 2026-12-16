@@ -61,7 +61,7 @@ export default function CriteriaCards({
 
               {differential && (
                 <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 rounded px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/80">
-                  Diferencial
+                  Exclusivo
                 </span>
               )}
             </div>

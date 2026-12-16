@@ -1,0 +1,458 @@
+{
+ "MINSA-S1-01": {
+  "estado": "Revisado con el sector",
+  "origen": "Taller"
+ },
+ "MINSA-S1-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Taller"
+ },
+ "MINSA-S1-03": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Nuevo: pautas del MINSA"
+ },
+ "MINSA-S2-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Taller"
+ },
+ "MINSA-S2-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Taller"
+ },
+ "MINSA-S2-03": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S2-04": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S2-05": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S2-06": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S3-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S3-02": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S3-03": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S3-04": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S3-05": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Nuevo: pautas del MINSA"
+ },
+ "MINSA-S4-01": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S4-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S4-03": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S5-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S5-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S5-03": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S6-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S6-02": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Taller"
+ },
+ "MINSA-S6-03": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S7-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S7-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S7-03": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Nuevo: pautas del MINSA"
+ },
+ "MINSA-S7-04": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S7-05": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S8-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Taller"
+ },
+ "MINSA-S8-02": {
+  "estado": "Revisado con el sector",
+  "origen": "Taller"
+ },
+ "MINSA-S8-03": {
+  "estado": "Revisado con el sector",
+  "origen": "Taller"
+ },
+ "MINSA-S8-04": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Nuevo: pautas del MINSA"
+ },
+ "MINSA-S9-01": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S9-02": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S9-03": {
+  "estado": "Revisado con el sector",
+  "origen": "Checklist previo"
+ },
+ "MINSA-S9-04": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Checklist previo, mejorado con el taller y las pautas"
+ },
+ "MINSA-S9-05": {
+  "estado": "Se ajustó (pautas o normas técnicas)",
+  "origen": "Revisión con el sector"
+ },
+ "MINEDU-T-01": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-T-02": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-T-03": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-T-04": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-01": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-02": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-03 / S3-10": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial (fusiona dos criterios)"
+ },
+ "MINEDU-S3-04": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-05": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-06": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-07": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-08": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-09": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-11": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-S3-12": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial"
+ },
+ "MINEDU-E-N1": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo del taller"
+ },
+ "MINEDU-E-N2": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Nuevo del taller"
+ },
+ "MINEDU-E-N3": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo del taller"
+ },
+ "MINEDU-E-N4": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo por revisión normativa"
+ },
+ "MINEDU-E-N5": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo por revisión normativa"
+ },
+ "MINEDU-E-N6": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Nuevo por revisión normativa"
+ },
+ "MINEDU-E-N7": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo por revisión normativa"
+ },
+ "MVCS-N7": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-N10": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: conversación de cierre del taller"
+ },
+ "MVCS-T-01": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-N13": {
+  "estado": "Incorporado en la revisión con el sector",
+  "origen": "Nuevo: revisión con el sector"
+ },
+ "MVCS-T-02": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-T-03": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-T-04": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S4-01 / S5-01": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S4-02": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S4-03": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S4-04": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-N9": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: conversación de cierre del taller"
+ },
+ "MVCS-N1": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-N3": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-S5-02": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S5-03": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S5-04": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-N2": {
+  "estado": "Validado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-N4": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-N8": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: conversación de cierre del taller"
+ },
+ "MVCS-N11": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: revisión normativa"
+ },
+ "MVCS-N12": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: revisión normativa"
+ },
+ "MVCS-S4-05 / S5-05": {
+  "estado": "Ajustado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-S4-06 / S5-06": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MVCS-N5": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-N6": {
+  "estado": "Ajustado con el sector",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MVCS-S4-07 / S5-07": {
+  "estado": "Validado con el sector",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-T-01": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-T-02": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-T-03": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-T-04": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-01 / S7-01": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-03": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-02": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-06": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-07": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-09": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-11 / S7-08": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-13 / S7-11": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-02": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-04": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-05": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-N1": {
+  "estado": "Nuevo del taller, sustentado con normas técnicas",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MTC-S6-06": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-07": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-08": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-03": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-04": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S7-05": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-10 / S7-10": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-S6-12 / S7-09": {
+  "estado": "Validado en el taller",
+  "origen": "Checklist inicial, trabajado en el taller"
+ },
+ "MTC-N2": {
+  "estado": "Nuevo del taller, sustentado con normas técnicas",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MTC-N3": {
+  "estado": "Nuevo del taller, sustentado con normas técnicas",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MTC-N4": {
+  "estado": "Nuevo del taller, sustentado con normas técnicas",
+  "origen": "Nuevo: problemas del taller"
+ },
+ "MTC-N5": {
+  "estado": "Validado con normas técnicas",
+  "origen": "Nuevo: revisión normativa"
+ }
+}

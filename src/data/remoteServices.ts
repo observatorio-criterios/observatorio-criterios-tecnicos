@@ -36,7 +36,7 @@ function rowsToServices(rows: string[][]): ServiceDefinition[] {
   const sectorIdx = headers.indexOf("sector");
   if (listaIdx < 0 || codigoIdx < 0) return [];
 
-  return rows
+  const services: ServiceDefinition[] = rows
     .slice(1)
     .filter((r) => (r[listaIdx] || "").trim().toLowerCase() === "servicio")
     .map((r) => ({
@@ -45,6 +45,12 @@ function rowsToServices(rows: string[][]): ServiceDefinition[] {
       sector: (r[sectorIdx] || "").trim()
     }))
     .filter((s) => s.key.length > 0);
+
+  // El catálogo no trae la columna "par": son pareja los dos únicos tipos de un mismo sector.
+  return services.map((s) => {
+    const others = services.filter((o) => o.sector === s.sector && o.key !== s.key);
+    return others.length === 1 ? { ...s, par: others[0].key } : s;
+  });
 }
 
 function readCache(): string | null {

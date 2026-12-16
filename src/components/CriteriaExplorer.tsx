@@ -2,8 +2,17 @@ import React, { useCallback, useMemo, useRef, useState } from "react";
 import CriteriaTable from "./CriteriaTable";
 import CriteriaCards from "./CriteriaCards";
 import CriterionModal from "./CriterionModal";
-import { AUTO_STYLE } from "./AutoBadge";
-import { SERVICES, AUTO_LEVELS, type Criterion, type ServiceDefinition } from "../data/criteriaData";
+import { AUTO_STYLE, AUTO_HELP } from "./AutoBadge";
+import SectorTabs from "./SectorTabs";
+import { useExtra } from "../hooks/useExtra";
+import {
+  SERVICES,
+  AUTO_LEVELS,
+  type Criterion,
+  type ServiceDefinition,
+  type ContrastSource,
+  type Revision
+} from "../data/criteriaData";
 import { isDif, formatDateTime } from "../data/format";
 import type { DataSource } from "../data/remoteCriteria";
 import type { ServicesSource } from "../data/remoteServices";
@@ -51,6 +60,8 @@ export default function CriteriaExplorer({
   const [viewMode, setViewMode] = useState<"table" | "cards">("table");
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [selectedCriterion, setSelectedCriterion] = useState<Criterion | null>(null);
+  const contrast = useExtra<ContrastSource[]>("contraste.json", []);
+  const revision = useExtra<Revision>("revision.json", {});
   const closeModal = useCallback(() => setSelectedCriterion(null), []);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -83,6 +94,15 @@ export default function CriteriaExplorer({
       return true;
     });
   }, [currentCriteriaList, selectedAuto, diffOnly, searchQuery]);
+
+  const sectorContrast = useMemo(() => {
+    const ids = new Set(
+      services
+        .filter((s) => s.sector === currentService.sector)
+        .flatMap((s) => (criteriaData[s.key] || []).map((c) => c.id))
+    );
+    return contrast.filter((c) => c.criterios.some((id) => ids.has(id)));
+  }, [contrast, services, currentService, criteriaData]);
 
   const differentialCount = useMemo(() => {
     return filteredCriteria.filter(isDif).length;
@@ -170,32 +190,37 @@ export default function CriteriaExplorer({
             </div>
           </div>
 
-          {/* Service Tabs */}
-          <div className="border-b border-slate-200 dark:border-slate-700 flex gap-1 overflow-x-auto custom-scroll pb-px mb-4">
-            {visibleServices.map((s) => {
-              const isActive = s.key === activeSvc;
-              const count = (criteriaData[s.key] || []).length;
-              return (
-                <button
-                  key={s.key}
-                  onClick={() => setActiveSvc(s.key)}
-                  className={`px-4 py-3 text-left font-medium whitespace-nowrap border-b-2 transition-all cursor-pointer ${
-                    isActive
-                      ? "border-[#1a2332] dark:border-blue-400 text-slate-900 dark:text-white bg-white dark:bg-slate-800 shadow-xs"
-                      : "border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-100/60 dark:hover:bg-slate-800/40"
-                  }`}
-                >
-                  <div className="text-sm font-semibold flex items-center gap-2">
-                    <span>{s.label}</span>
-                    <span className="text-[11px] font-normal px-1.5 py-0.2 bg-slate-100 dark:bg-slate-700 rounded text-slate-500 dark:text-slate-300">
-                      {count}
-                    </span>
-                  </div>
-                  <small className="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{s.sector}</small>
-                </button>
-              );
-            })}
-          </div>
+          <SectorTabs
+            services={visibleServices}
+            activeSvc={activeSvc}
+            setActiveSvc={setActiveSvc}
+            criteriaData={criteriaData}
+          />
+
+          {sectorContrast.length > 0 && (
+            <details className="mb-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">
+              <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-800 dark:text-slate-200">
+                Fuentes de contraste externo de este sector ({sectorContrast.length})
+              </summary>
+              <div className="px-4 pb-4 text-xs text-slate-600 dark:text-slate-400">
+                <p className="mb-3">
+                  La herramienta compara con estas fuentes y, si encuentra una diferencia, alerta al especialista; la
+                  alerta no es por sí misma una observación del expediente.
+                </p>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  {sectorContrast.map((c) => (
+                    <li key={c.fuente} className="border border-slate-200 dark:border-slate-700 rounded p-3">
+                      <strong className="block text-sm text-slate-900 dark:text-slate-100">{c.fuente}</strong>
+                      {c.permite}
+                      <span className="block mt-1 text-slate-500">
+                        {c.tema} · {c.acceso}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          )}
 
           {/* Academic note for active service */}
           <div className="bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 rounded p-3 text-xs sm:text-sm text-blue-900 dark:text-blue-200 flex items-start gap-2.5 mb-5">
@@ -205,7 +230,7 @@ export default function CriteriaExplorer({
               experiencia de especialistas, contrastados en mesa técnica, sin atribución a personas ni entidades.
               {pairedService && (
                 <span className="ml-1 text-amber-800 dark:text-amber-300 font-medium">
-                  Los marcados en ámbar son exclusivos de esta tipología frente a "{pairedService.label}".
+                  Los marcados en ámbar no se piden en "{pairedService.label}".
                 </span>
               )}
             </div>
@@ -221,7 +246,7 @@ export default function CriteriaExplorer({
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Buscar por criterio, norma, artículo o palabra clave..."
+                  placeholder="Buscar por criterio, norma o palabra clave..."
                   aria-label="Buscar criterios técnicos"
                   className="w-full pl-9 pr-8 py-2 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded focus:bg-white dark:focus:bg-slate-900 text-slate-900 dark:text-white placeholder-slate-400"
                 />
@@ -239,7 +264,7 @@ export default function CriteriaExplorer({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs text-slate-500 dark:text-slate-400 mr-1 flex items-center gap-1">
                   <Filter size={13} />
-                  ¿Automatizable?
+                  Tipo de revisión:
                 </span>
                 {AUTO_LEVELS.map((level) => (
                   <button
@@ -258,15 +283,17 @@ export default function CriteriaExplorer({
               </div>
 
               {/* Only differentials Switch */}
-              <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={diffOnly}
-                  onChange={(e) => setDiffOnly(e.target.checked)}
-                  className="w-4 h-4 accent-amber-600 rounded"
-                />
-                <span>Solo diferenciales</span>
-              </label>
+              {pairedService && (
+                <label className="flex items-center gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-300 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={diffOnly}
+                    onChange={(e) => setDiffOnly(e.target.checked)}
+                    className="w-4 h-4 accent-amber-600 rounded"
+                  />
+                  <span>Solo los exclusivos de este tipo de proyecto</span>
+                </label>
+              )}
 
               {/* View Mode Switch */}
               <div className="flex items-center border border-slate-300 dark:border-slate-700 rounded overflow-hidden">
@@ -295,6 +322,15 @@ export default function CriteriaExplorer({
               </div>
             </div>
 
+            <dl className="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs text-slate-600 dark:text-slate-400">
+              {AUTO_LEVELS.map((level) => (
+                <div key={level}>
+                  <dt className="inline font-semibold text-slate-800 dark:text-slate-200">{level}: </dt>
+                  <dd className="inline">{AUTO_HELP[level]}</dd>
+                </div>
+              ))}
+            </dl>
+
             {/* Status Counters & Actions */}
             <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-700/60">
               <div>
@@ -302,7 +338,7 @@ export default function CriteriaExplorer({
                 <strong>{currentCriteriaList.length}</strong> criterios técnicos
                 {differentialCount > 0 && (
                   <span className="ml-1 text-amber-700 dark:text-amber-400 font-medium">
-                    ({differentialCount} diferencial{differentialCount > 1 ? "es" : ""})
+                    ({differentialCount} exclusivo{differentialCount > 1 ? "s" : ""})
                   </span>
                 )}
               </div>
@@ -413,7 +449,15 @@ export default function CriteriaExplorer({
       </section>
 
       {selectedCriterion && (
-        <CriterionModal criterion={selectedCriterion} serviceLabel={currentService.label} onClose={closeModal} />
+        <CriterionModal
+          list={filteredCriteria}
+          onSelect={setSelectedCriterion}
+          revision={revision[selectedCriterion.id]}
+          contrast={contrast.filter((c) => c.criterios.includes(selectedCriterion.id))}
+          criterion={selectedCriterion}
+          serviceLabel={currentService.label}
+          onClose={closeModal}
+        />
       )}
     </>
   );

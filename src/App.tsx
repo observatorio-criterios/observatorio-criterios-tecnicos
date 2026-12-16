@@ -67,14 +67,21 @@ export default function App() {
     <div className="min-h-screen flex flex-col selection:bg-blue-100 selection:text-slate-900">
       {!isEmbed && <Header theme={theme} toggleTheme={toggleTheme} />}
       <main className="flex-1">
-        {!isEmbed && <Hero visibleServices={visibleServices} activeSvc={activeSvc} setActiveSvc={setActiveSvc} />}
-        {!isEmbed && <Methodology dataUpdatedAt={dataUpdatedAt} />}
+        {!isEmbed && (
+          <Hero
+            visibleServices={visibleServices}
+            activeSvc={activeSvc}
+            setActiveSvc={setActiveSvc}
+            criteriaData={criteriaData}
+          />
+        )}
         <CriteriaExplorer
           {...data}
           visibleServices={visibleServices}
           activeSvc={activeSvc}
           setActiveSvc={setActiveSvc}
         />
+        {!isEmbed && <Methodology dataUpdatedAt={dataUpdatedAt} />}
         {!isEmbed && <Entities />}
         {!isEmbed && <CalendarSection />}
         {!isEmbed && <EmbedSection />}

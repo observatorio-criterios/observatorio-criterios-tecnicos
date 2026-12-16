@@ -1,16 +1,20 @@
 import { withBase } from "../data/assetPath";
 import { SPONSORS } from "../data/logos";
-import type { Criterion, ServiceDefinition } from "../data/criteriaData";
+import { SECTOR_NAMES, sectorOf, type Criterion, type ServiceDefinition } from "../data/criteriaData";
 
 export default function Hero({
   visibleServices,
   activeSvc,
-  setActiveSvc
+  setActiveSvc,
+  criteriaData
 }: {
   visibleServices: ServiceDefinition[];
   activeSvc: string;
   setActiveSvc: (key: string) => void;
+  criteriaData: Record<string, Criterion[]>;
 }) {
+  const sectors = [...new Set(visibleServices.map(sectorOf))];
+  const total = new Set(visibleServices.flatMap((svc) => (criteriaData[svc.key] ?? []).map((c) => c.id))).size;
   return (
     <section
       id="inicio"
@@ -58,31 +62,36 @@ export default function Hero({
 
           {/* Aside: Quick Index of Typologies */}
           <aside className="lg:col-span-4 bg-slate-50/70 dark:bg-[#18202b]/70 border-t-3 border-[#1a2332] dark:border-blue-400 p-5 rounded-b">
-            <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center justify-between mb-2">
               <h3 className="text-xs uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">
-                Tipologías sistematizadas
+                Explora por sector
               </h3>
-              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-                {visibleServices.length} servicio{visibleServices.length !== 1 ? "s" : ""}
-              </span>
+              <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{total} criterios</span>
             </div>
             <div className="divide-y divide-slate-200 dark:divide-slate-800">
-              {visibleServices.map((svc) => (
-                <a
-                  key={svc.key}
-                  href="#criterios"
-                  onClick={() => setActiveSvc(svc.key)}
-                  className={`flex items-center justify-between py-3 text-sm no-underline transition-colors ${
-                    activeSvc === svc.key
-                      ? "text-blue-700 dark:text-blue-400 font-semibold"
-                      : "text-slate-800 dark:text-slate-200 hover:text-blue-600"
-                  }`}
-                >
-                  <span className="line-clamp-1 pr-2">{svc.label}</span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 shrink-0 font-normal">
-                    {svc.sector.split("/")[0].trim()}
-                  </span>
-                </a>
+              {sectors.map((sector) => (
+                <div key={sector} className="py-3">
+                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100 mb-1">
+                    {SECTOR_NAMES[sector] ?? sector}{" "}
+                    <span className="text-xs font-normal text-slate-500 dark:text-slate-400">{sector}</span>
+                  </p>
+                  {visibleServices
+                    .filter((svc) => sectorOf(svc) === sector)
+                    .map((svc) => (
+                      <a
+                        key={svc.key}
+                        href="#criterios"
+                        onClick={() => setActiveSvc(svc.key)}
+                        className={`block py-1 text-sm no-underline transition-colors ${
+                          activeSvc === svc.key
+                            ? "text-blue-700 dark:text-blue-400 font-semibold"
+                            : "text-slate-600 dark:text-slate-300 hover:text-blue-600"
+                        }`}
+                      >
+                        {svc.label}
+                      </a>
+                    ))}
+                </div>
               ))}
             </div>
           </aside>

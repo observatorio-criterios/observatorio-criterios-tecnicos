@@ -1,4 +1,6 @@
-import type { Criterion } from "../data/criteriaData";
+import { AUTO_HELP, type Criterion } from "../data/criteriaData";
+
+export { AUTO_HELP };
 
 export const AUTO_STYLE = {
   Automática:
@@ -12,6 +14,7 @@ export const AUTO_STYLE = {
 export default function AutoBadge({ level }: { level: Criterion["auto"] }) {
   return level ? (
     <span
+      title={AUTO_HELP[level]}
       className={`inline-block px-2 py-0.5 rounded border text-[11px] font-semibold whitespace-nowrap ${AUTO_STYLE[level]}`}
     >
       {level}

@@ -70,18 +70,61 @@ export const MESAS_DATA: MesaItem[] = [
     id: "mesa-vivienda",
     sector: "Mesa Vivienda y Saneamiento",
     detalle: "Creación y ampliación de saneamiento rural. Opciones tecnológicas, fuentes de agua, sostenibilidad y JASS.",
-    fecha: null,
-    ok: false,
-    lugar: "Instalaciones de la Universidad del Pacífico, Lima",
-    horario: "Por definir"
+    fecha: "2026-12-03",
+    ok: true
   },
   {
     id: "mesa-transportes",
     sector: "Mesa Transportes",
     detalle: "Mejoramiento y rehabilitación de vías vecinales. Estudios de tráfico, suelos, geotecnia, obras de arte y mantenimiento.",
-    fecha: null,
-    ok: false,
-    lugar: "Instalaciones de la Universidad del Pacífico, Lima",
-    horario: "Por definir"
+    fecha: "2026-11-17",
+    ok: true
   }
 ];
+
+export const SECTOR_NAMES: Record<string, string> = {
+  MINSA: "Salud",
+  MINEDU: "Educación",
+  MVCS: "Saneamiento rural",
+  MTC: "Transportes"
+};
+export const sectorOf = (s: { sector: string }) => s.sector.split("/")[0].trim();
+
+// Definiciones tomadas de la hoja "Indicaciones" de las matrices.
+export const AUTO_HELP = {
+  Automática: "una herramienta informática puede comprobarlo sola.",
+  Parcial: "la herramienta extrae y compara los datos; el evaluador confirma.",
+  "Solo existencia": "la herramienta solo confirma que el documento está; el especialista evalúa su contenido."
+};
+
+export interface ContrastSource {
+  tema: string;
+  fuente: string;
+  permite: string;
+  acceso: string;
+  criterios: string[];
+}
+
+// Alcance y revisión según las matrices (hoja "Resumen" y encabezado de cada sector).
+export const SECTOR_INFO: Record<string, { alcance: string; revision: string }> = {
+  MINSA: {
+    alcance: "Construcción y mejoramiento de EESS I-3 e I-4.",
+    revision: "OPMI Salud: matriz devuelta (17/11/2026) y reunión (18/11/2026)"
+  },
+  MINEDU: {
+    alcance: "Mejoramiento de instituciones educativas de EBR.",
+    revision: "Reunión con PRONIED (17/11/2026)"
+  },
+  MVCS: {
+    alcance: "Creación y ampliación de servicios de agua potable y saneamiento en el ámbito rural (centros poblados de hasta 2 000 habitantes).",
+    revision: "OPMI MVCS: matriz comentada y reunión (15/12/2026)"
+  },
+  MTC: {
+    alcance: "Mejoramiento y rehabilitación de vías vecinales (red vial vecinal, a cargo de los gobiernos locales).",
+    revision:
+      "Taller con dos mesas (17/11/2026), contraste normativo y reunión con la Gerencia de Monitoreo y Seguimiento de Provías Descentralizado (11/12/2026)"
+  }
+};
+
+/** Estado y origen de cada criterio según su matriz, por código. */
+export type Revision = Record<string, { estado: string; origen: string }>;

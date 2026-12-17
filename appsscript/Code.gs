@@ -1,3 +1,7 @@
+/**
+ * Pide permiso solo sobre este Sheet, no sobre todas las hojas de cálculo de la cuenta.
+ * @OnlyCurrentDoc
+ */
 // Panel de administración de costo cero — sin costo (Google Sheets + Apps
 // Script, sin AppSheet). Vive dentro del propio Google Sheet: menú "Checklist".
 

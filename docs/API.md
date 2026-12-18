@@ -1,7 +1,7 @@
 # API de criterios
 
 Archivos estáticos de solo lectura, sin clave ni cuota. Base:
-`https://martedevs.github.io/observatorio-criterios-tecnicos/api/v2/`
+`https://observatorio-criterios.github.io/observatorio-criterios-tecnicos/api/v2/`
 
 | Archivo | Contenido |
 |---|---|

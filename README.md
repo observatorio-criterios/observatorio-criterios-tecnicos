@@ -4,7 +4,7 @@ Página pública y widget embebible con la matriz de criterios técnico-normativ
 para la aprobación de expedientes técnicos de inversión pública subnacional
 (Escuela de Gestión Pública, Universidad del Pacífico, en coordinación con la
 DGPMI-MEF). 
-Sitio publicado: https://martedevs.github.io/observatorio-criterios-tecnicos/
+Sitio publicado: https://observatorio-criterios.github.io/observatorio-criterios-tecnicos/
 
 ## Qué incluye
 

@@ -46,7 +46,7 @@ jobs:
         run: bun run build
         env:
           VITE_CRITERIOS_CSV_URL: ${{ secrets.VITE_CRITERIOS_CSV_URL }}
-          # Project page (MarteDevs.github.io/observatorio-criterios-tecnicos/).
+          # Project page (observatorio-criterios.github.io/observatorio-criterios-tecnicos/).
           # Si el repo se renombra o se pasa a un dominio propio, ajustar o quitar.
           BASE_PATH: /observatorio-criterios-tecnicos/
 

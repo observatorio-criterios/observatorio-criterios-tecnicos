@@ -480,7 +480,7 @@ function subirVersion_(esEdicion) {
 function publicarAhora_() {
   var token = PropertiesService.getScriptProperties().getProperty("GITHUB_TOKEN");
   if (!token) return;
-  UrlFetchApp.fetch("https://api.github.com/repos/MarteDevs/observatorio-criterios-tecnicos/dispatches", {
+  UrlFetchApp.fetch("https://api.github.com/repos/observatorio-criterios/observatorio-criterios-tecnicos/dispatches", {
     method: "post",
     contentType: "application/json",
     headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },

@@ -4,7 +4,7 @@
 
 | Qué | Para qué | Dónde |
 |---|---|---|
-| Página web | Consultar los 114 criterios por sector y tipo de proyecto | <https://martedevs.github.io/observatorio-criterios-tecnicos/> |
+| Página web | Consultar los 114 criterios por sector y tipo de proyecto | <https://observatorio-criterios.github.io/observatorio-criterios-tecnicos/> |
 | Widget | Insertar los criterios en otro sitio | sección **Insertar** de la página |
 | API (JSON y CSV) | Que otros sistemas lean los datos | [`API.md`](API.md) |
 | Servidor MCP | Preguntar a un asistente de IA sobre los criterios | abajo |

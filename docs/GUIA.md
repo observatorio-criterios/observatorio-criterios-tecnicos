@@ -8,7 +8,7 @@
 | Widget | Insertar los criterios en otro sitio | sección **Insertar** de la página |
 | API (JSON y CSV) | Que otros sistemas lean los datos | [`API.md`](API.md) |
 | Servidor MCP | Preguntar a un asistente de IA sobre los criterios | abajo |
-| Panel en Google Sheets | Crear, editar y retirar criterios, con historial | [`../appsscript/README.md`](../appsscript/README.md) |
+| Panel en Google Sheets | Crear, editar y retirar criterios, con historial | [Manual](Manual_Checklist_Criterios.pdf) |
 
 ## Probar el asistente (MCP) en 2 minutos
 

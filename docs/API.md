@@ -27,8 +27,8 @@ campo) aparece en GitHub > Actions. La página y el widget sí leen el Sheet en 
 
 ## Aviso desde el Sheet (opcional)
 
-1. En GitHub: Settings > Developer settings > Fine-grained tokens. Solo este repositorio,
-   permiso **Contents: Read and write**.
+1. En GitHub: Settings > Developer settings > Fine-grained tokens. Propietario de recursos: la
+   organización `observatorio-criterios`; solo este repositorio, permiso **Contents: Read and write**.
 2. En Apps Script: Configuración del proyecto > Propiedades de la secuencia de comandos.
    Agregar `GITHUB_TOKEN` con ese token. No pegarlo en el código.
 
